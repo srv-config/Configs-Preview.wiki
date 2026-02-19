@@ -907,8 +907,8 @@ end
 
 ## See Also
 
-- [PLAYER.md](PLAYER.md) - Player object reference
-- [../Functions/GLOBAL_FUNCTIONS.md](../Functions/GLOBAL_FUNCTIONS.md) - Global functions
-- [../../Defines/Constants.lua](../../Defines/Constants.lua) - Item constants
-- [../../Defines/Enums.lua](../../Defines/Enums.lua) - Item enumerations
-- [../../Defines/Helpers.lua](../../Defines/Helpers.lua) - Helper functions
+- [[PLAYER|Player-Structure]] - Player object reference
+- [[Global-Functions|Global-Functions]] - Global functions
+- [../Defines/Constants.lua](../Defines/Constants.lua) - Item constants
+- [../Defines/Enums.lua](../Defines/Enums.lua) - Item enumerations
+- [../Defines/Helpers.lua](../Defines/Helpers.lua) - Helper functions

@@ -941,7 +941,7 @@ TimerManager.Remove("repeating_timer")
 
 ## See Also
 
-- **TIMER_SYSTEM_DOCUMENTATION.md** - Core Timer API reference
+- **TIMER_SYSTEM_DOCUMENTATION** - Core Timer API reference
 - **EventScheduler.lua** - XML-based event scheduling system
 - **Timer.RepeatNTimes()** - Limited repeating timers
 

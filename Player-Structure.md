@@ -560,7 +560,7 @@ end
 
 ## See Also
 
-- [GLOBAL_FUNCTIONS.md](GLOBAL_FUNCTIONS.md) - Complete function reference
-- [CALLBACKS.md](CALLBACKS.md) - Event callback reference
-- [Constants.lua](../Defines/Constants.lua) - Game constants
-- [Enums.lua](../Defines/Enums.lua) - Enumeration values
+- [[GLOBAL_FUNCTIONS|Global-Functions]] - Complete function reference
+- [[CALLBACKS|Callbacks]] - Event callback reference
+- [Constants.lua](Defines/Constants.lua) - Game constants
+- [Enums.lua](Defines/Enums.lua) - Enumeration values

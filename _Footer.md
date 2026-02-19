@@ -1,1 +1,3 @@
-test footer
+---
+
+MuLua Scripting Plugin | [[Home|Documentation Home]]

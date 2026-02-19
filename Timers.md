@@ -291,5 +291,5 @@ Timers are automatically cleared when their context reloads:
 ```
 
 ## See Also
-- [ActionTick API](../Structures/PLAYER.md) - For player-specific tick timers
-- [Event Scheduler](CALLBACKS.md) - For scheduled events
+- [[ActionTick API|Player-Structure]] - For player-specific tick timers
+- [[Event Scheduler|Callbacks]] - For scheduled events

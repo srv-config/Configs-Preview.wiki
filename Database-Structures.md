@@ -639,7 +639,7 @@ end
 
 ## See Also
 
-- [PLAYER.md](PLAYER.md) - Player object reference
-- [ITEM.md](ITEM.md) - Item structures
-- [../Functions/GLOBAL_FUNCTIONS.md](../Functions/GLOBAL_FUNCTIONS.md) - DB.QueryDS(), DB.QueryJS()
-- [../Functions/CALLBACKS.md](../Functions/CALLBACKS.md) - All callback functions
+- [[PLAYER|Player-Structure]] - Player object reference
+- [[ITEM|Item-Structures]] - Item structures
+- [[Global-Functions|Global-Functions]] - DB.QueryDS(), DB.QueryJS()
+- [[Callbacks|Callbacks]] - All callback functions

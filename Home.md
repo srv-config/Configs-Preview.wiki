@@ -18,9 +18,9 @@ If you encounter any issues or inaccuracies:
 ## Quick Start
 
 1. **New to Lua scripting?** Start with the [GUIDE](https://www.lua.org/pil/1.html)
-2. **Need a function?** Check [GLOBAL FUNCTIONS](GLOBAL-FUNCTIONS)
-3. **Working with player?** Start with [Structures/PLAYER.md](Structures/PLAYER.md)
-4. **Working with items?** See [Structures/ITEM.md](Structures/ITEM.md)
+2. **Need a function?** Check [[Global-Functions|Global-Functions]]
+3. **Working with player?** Start with [[Player-Structure|Player-Structure]]
+4. **Working with items?** See [[Item-Structures|Item-Structures]]
 5. **Need examples?** Browse the Examples section below
 
 ---
@@ -31,30 +31,30 @@ If you encounter any issues or inaccuracies:
 
 C++ objects exposed to Lua - these cannot be instantiated, only accessed through functions:
 
-- **[Player Object](Structures/PLAYER.md)** - Main player/character object (stObject)
+- **[[Player Object|Player-Structure]]** - Main player/character object (stObject)
   - Player fields (Index, Level, Life, Mana, etc.)
   - userData substructure (Stats, Currency, VIP, Resets)
   - ActionTickCount timers (Cooldown system)
   - Methods: `GetInventoryItem()`, `GetWarehouseItem()`
 
-- **[Item Structures](Structures/ITEM.md)** - Item system structures
+- **[[Item Structures|Item-Structures]]** - Item system structures
   - ItemAttr (Read-only template from ItemList.txt)
   - CreateItemInfo (Create new items)
   - ItemInfo (Actual item instances)
   - BagItem (Item bag drop templates)
 
-- **[Database Query Structures](Structures/DATABASE.md)** - Database query results
+- **[[Database Query Structures|Database-Structures]]** - Database query results
   - QueryResultDS (DataServer query results)
   - QueryResultJS (JoinServer query results)
   - Callback handlers for query responses
 
 ### Functions
 
-- **[Global Functions](Functions/GLOBAL_FUNCTIONS.md)** - Complete API reference
+- **[[Global Functions|Global-Functions]]** - Complete API reference
   - 85+ functions organized in 20 namespaces
   - Server, Player, Item, Inventory, Combat, etc.
 
-- **[Callbacks](Functions/CALLBACKS.md)** - Event callbacks
+- **[[Callbacks|Callbacks]]** - Event callbacks
   - GameServer events (Initialize, Destroy, Join, Leave)
   - Player events (Login, Logout, LevelUp, Die, Respawn)
   - Item events (Use, Drop, Get, Equip, Repair)
@@ -65,28 +65,28 @@ C++ objects exposed to Lua - these cannot be instantiated, only accessed through
 
 ### Code Organization
 
-- **[Defines/Constants.lua](../Defines/Constants.lua)** - Game constants
+- **[Defines/Constants.lua](Defines/Constants.lua)** - Game constants
   - Inventory sizes, equipment slots
   - Map numbers, gate numbers
   - System limits and boundaries
 
-- **[Defines/Enums.lua](../Defines/Enums.lua)** - Enumeration values
+- **[Defines/Enums.lua](Defines/Enums.lua)** - Enumeration values
   - Character classes, VIP modes
   - Item categories, resistance types
   - Event types, message types
 
-- **[Defines/Helpers.lua](../Defines/Helpers.lua)** - Helper functions
+- **[Defines/Helpers.lua](Defines/Helpers.lua)** - Helper functions
   - `RGB(r, g, b)` - Create DWORD color value (Windows API compatible)
   - `MakeItemId(type, index)` - Create item ID from type and index
   - `GetItemType(id)` - Extract item type from item ID
   - `GetItemIndex(id)` - Extract item index from item ID
 
-- **[Defines/Structs.lua](../Defines/Structs.lua)** - LuaDoc type hints for structures
+- **[Defines/Structs.lua](Defines/Structs.lua)** - LuaDoc type hints for structures
   - IDE autocomplete support (optional)
   - Type annotations for Player, Item, Database structures
   - Not loaded at runtime
 
-- **[Defines/GlobalFunctions.lua](../Defines/GlobalFunctions.lua)** - LuaDoc type hints for functions
+- **[Defines/GlobalFunctions.lua](Defines/GlobalFunctions.lua)** - LuaDoc type hints for functions
   - IDE autocomplete support (optional)
   - Type annotations for all server functions
   - Not loaded at runtime
@@ -110,7 +110,7 @@ if oPlayer ~= nil then
 end
 ```
 
-**See:** [Structures/PLAYER.md](Structures/PLAYER.md)
+**See:** [[Player-Structure|Player-Structure]]
 
 ### Working with Items
 
@@ -145,7 +145,7 @@ if invItem ~= nil then
 end
 ```
 
-**See:** [Structures/ITEM.md](Structures/ITEM.md)
+**See:** [[Item-Structures|Item-Structures]]
 
 ### Cooldown System
 
@@ -163,7 +163,7 @@ else
 end
 ```
 
-**See:** [Structures/PLAYER.md#actiontickcount-structure](Structures/PLAYER.md#actiontickcount-structure)
+**See:** [[Player-Structure#actiontickcount-structure|ActionTickCount Structure]]
 
 ### Database Queries
 
@@ -192,7 +192,7 @@ function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 end
 ```
 
-**See:** [Structures/DATABASE.md](Structures/DATABASE.md) for type conversion details
+**See:** [[Database-Structures|Database-Structures]] for type conversion details
 
 ### Iterating Objects (High Performance)
 
@@ -265,7 +265,7 @@ local oTarget = Object.GetObjByName("PlayerName")  -- Fast find
 
 **Performance:** C++ iterators are 10-20x faster than manual Lua loops. Use for timer functions processing many objects.
 
-**See:** [Functions/GLOBAL_FUNCTIONS.md#object-namespace](Functions/GLOBAL_FUNCTIONS.md#object-namespace)
+**See:** [[Global-Functions#object-namespace|Object Namespace]]
 
 ---
 
@@ -296,7 +296,7 @@ Functions are organized in namespaces for clarity:
 | `Utility` | 3 | Random numbers, effects |
 | `Log` | 2 | Server logging |
 
-**See:** [Functions/GLOBAL_FUNCTIONS.md](Functions/GLOBAL_FUNCTIONS.md)
+**See:** [[Global-Functions|Global-Functions]]
 
 ---
 
@@ -311,14 +311,14 @@ Scripts/
 │   ├── Structs.lua         (Type hints for structures - optional)
 │   └── GlobalFunctions.lua (Type hints for functions - optional)
 ├── Reference/
-│   ├── README.md           (This file)
-│   ├── Structures/
-│   │   ├── PLAYER.md       (Player + userData + ActionTickCount)
-│   │   ├── ITEM.md         (ItemAttr + CreateItemInfo + ItemInfo + BagItem)
-│   │   └── DATABASE.md     (QueryResultDS + QueryResultJS)
-│   └── Functions/
-│       ├── GLOBAL_FUNCTIONS.md
-│       └── CALLBACKS.md
+│   ├── README           (This file)
+│   ├── 
+│   │   ├── PLAYER       (Player + userData + ActionTickCount)
+│   │   ├── ITEM         (ItemAttr + CreateItemInfo + ItemInfo + BagItem)
+│   │   └── DATABASE     (QueryResultDS + QueryResultJS)
+│   └── 
+│       ├── GLOBAL_FUNCTIONS
+│       └── CALLBACKS
 ├── Includes/
 │   └── EventScheduler.lua  (Event scheduler system)
 ├── Callbacks.lua           (Event handlers)
@@ -386,15 +386,15 @@ end
 
 ### Beginner
 
-1. Read [Structures/PLAYER.md](Structures/PLAYER.md) to understand player objects
-2. Check [Functions/GLOBAL_FUNCTIONS.md](Functions/GLOBAL_FUNCTIONS.md) for basic functions
+1. Read [[Player-Structure|Player-Structure]] to understand player objects
+2. Check [[Global-Functions|Global-Functions]] for basic functions
 3. Browse examples in structure documentation
-4. Look at [Callbacks.lua](../Callbacks.lua) for event patterns
+4. Look at [Callbacks.lua](Callbacks.lua) for event patterns
 
 ### Intermediate
 
-1. Study [Structures/ITEM.md](Structures/ITEM.md) for item system
-2. Learn database queries in [Functions/CALLBACKS.md](Functions/CALLBACKS.md)
+1. Study [[Item-Structures|Item-Structures]] for item system
+2. Learn database queries in [[Callbacks|Callbacks]]
 3. Implement cooldown systems with ActionTickCount
 4. Create custom event handlers
 
@@ -471,25 +471,12 @@ end
 
 ---
 
-## Version Information
-
-This documentation covers the current Lua scripting API as of February 2026.
-
-Updates and corrections are made regularly based on reported issues.
-
----
-
 ## Contributing
 
 When adding new features:
 
-1. Update relevant structure documentation in `Reference/Structures/`
-2. Update function documentation in `Reference/Functions/`
+1. Update relevant structure documentation in `Reference/`
+2. Update function documentation in `Reference/`
 3. Add examples showing practical usage
 4. Update this README if adding major features
 5. Keep `Defines/Structs.lua` type hints in sync
-
----
-
-**Last Updated:** February 2026  
-**Maintained by:** IGCN Development Team

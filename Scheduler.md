@@ -583,5 +583,5 @@ end
 - Progress and remaining time require event to have duration defined
 
 ## See Also
-- [Timer API](TIMERS.md) - For custom timers
-- [Message API](../Structures/PLAYER.md) - For event announcements
+- [[Timer API|Timers]] - For custom timers
+- [[Message API|Player-Structure]] - For event announcements

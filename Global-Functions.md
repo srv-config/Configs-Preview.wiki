@@ -2613,7 +2613,7 @@ function JSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow,
 end
 ```
 
-**See:** [../Structures/DATABASE.md](../Structures/DATABASE.md) for detailed query examples
+**See:** [[Database-Structures|Database-Structures]] for detailed query examples
 
 ---
 
@@ -3065,8 +3065,8 @@ Log.AddC(Helpers.RGB(255, 0, 255), "Custom magenta message")
 
 ## See Also
 
-- [CALLBACKS.md](CALLBACKS.md) - Event callback reference
-- [../Structures/PLAYER.md](../Structures/PLAYER.md) - Player object structure
-- [../Structures/ITEM.md](../Structures/ITEM.md) - Item structures
-- [../Structures/DATABASE.md](../Structures/DATABASE.md) - Database query structures
-- [../../Defines/GlobalFunctions.lua](../../Defines/GlobalFunctions.lua) - Type hints for IDE
+- [[CALLBACKS|Callbacks]] - Event callback reference
+- [[Player-Structure|Player-Structure]] - Player object structure
+- [[Item-Structures|Item-Structures]] - Item structures
+- [[Database-Structures|Database-Structures]] - Database query structures
+- [../Defines/GlobalFunctions.lua](../Defines/GlobalFunctions.lua) - Type hints for IDE

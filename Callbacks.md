@@ -1499,7 +1499,7 @@ function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 end
 ```
 
-**See:** [Structures/DATABASE.md](../Structures/DATABASE.md) for detailed examples
+**See:** [[Database-Structures|Database-Structures]] for detailed examples
 
 ---
 
@@ -1541,7 +1541,7 @@ function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 end
 ```
 
-**See:** [Structures/DATABASE.md](../Structures/DATABASE.md) for detailed examples
+**See:** [[Database-Structures|Database-Structures]] for detailed examples
 
 ---
 
@@ -1626,7 +1626,7 @@ end
 
 ## See Also
 
-- [PLAYER.md](../Structures/PLAYER.md) - Player object structure
-- [ITEM.md](../Structures/ITEM.md) - Item structures
-- [DATABASE.md](../Structures/DATABASE.md) - Database query structures
-- [GLOBAL_FUNCTIONS.md](GLOBAL_FUNCTIONS.md) - All server functions
+- [[PLAYER|Player-Structure]] - Player object structure
+- [[ITEM|Item-Structures]] - Item structures
+- [[DATABASE|Database-Structures]] - Database query structures
+- [[GLOBAL_FUNCTIONS|Global-Functions]] - All server functions
