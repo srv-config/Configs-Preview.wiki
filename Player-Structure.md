@@ -562,5 +562,5 @@ end
 
 - [[GLOBAL_FUNCTIONS|Global-Functions]] - Complete function reference
 - [[CALLBACKS|Callbacks]] - Event callback reference
-- [Constants.lua](Defines/Constants.lua) - Game constants
-- [Enums.lua](Defines/Enums.lua) - Enumeration values
+- `Constants.lua` - Game constants
+- `Enums.lua` - Enumeration values

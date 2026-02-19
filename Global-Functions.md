@@ -3069,4 +3069,4 @@ Log.AddC(Helpers.RGB(255, 0, 255), "Custom magenta message")
 - [[Player-Structure|Player-Structure]] - Player object structure
 - [[Item-Structures|Item-Structures]] - Item structures
 - [[Database-Structures|Database-Structures]] - Database query structures
-- [../Defines/GlobalFunctions.lua](../Defines/GlobalFunctions.lua) - Type hints for IDE
+- `Defines/GlobalFunctions.lua` - Type hints for IDE

@@ -909,6 +909,6 @@ end
 
 - [[PLAYER|Player-Structure]] - Player object reference
 - [[Global-Functions|Global-Functions]] - Global functions
-- [../Defines/Constants.lua](../Defines/Constants.lua) - Item constants
-- [../Defines/Enums.lua](../Defines/Enums.lua) - Item enumerations
-- [../Defines/Helpers.lua](../Defines/Helpers.lua) - Helper functions
+- `Defines/Constants.lua` - Item constants
+- `Defines/Enums.lua` - Item enumerations
+- `Defines/Helpers.lua` - Helper functions

@@ -65,28 +65,28 @@ C++ objects exposed to Lua - these cannot be instantiated, only accessed through
 
 ### Code Organization
 
-- **[Defines/Constants.lua](Defines/Constants.lua)** - Game constants
+- **`Defines/Constants.lua`** - Game constants
   - Inventory sizes, equipment slots
   - Map numbers, gate numbers
   - System limits and boundaries
 
-- **[Defines/Enums.lua](Defines/Enums.lua)** - Enumeration values
+- **`Defines/Enums.lua`** - Enumeration values
   - Character classes, VIP modes
   - Item categories, resistance types
   - Event types, message types
 
-- **[Defines/Helpers.lua](Defines/Helpers.lua)** - Helper functions
+- **`Defines/Helpers.lua`** - Helper functions
   - `RGB(r, g, b)` - Create DWORD color value (Windows API compatible)
   - `MakeItemId(type, index)` - Create item ID from type and index
   - `GetItemType(id)` - Extract item type from item ID
   - `GetItemIndex(id)` - Extract item index from item ID
 
-- **[Defines/Structs.lua](Defines/Structs.lua)** - LuaDoc type hints for structures
+- **`Defines/Structs.lua`** - LuaDoc type hints for structures
   - IDE autocomplete support (optional)
   - Type annotations for Player, Item, Database structures
   - Not loaded at runtime
 
-- **[Defines/GlobalFunctions.lua](Defines/GlobalFunctions.lua)** - LuaDoc type hints for functions
+- **`Defines/GlobalFunctions.lua`** - LuaDoc type hints for functions
   - IDE autocomplete support (optional)
   - Type annotations for all server functions
   - Not loaded at runtime
@@ -389,7 +389,7 @@ end
 1. Read [[Player-Structure|Player-Structure]] to understand player objects
 2. Check [[Global-Functions|Global-Functions]] for basic functions
 3. Browse examples in structure documentation
-4. Look at [Callbacks.lua](Callbacks.lua) for event patterns
+4. Look at `Callbacks.lua` for event patterns
 
 ### Intermediate
 
