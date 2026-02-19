@@ -163,7 +163,7 @@ else
 end
 ```
 
-**See:** [[Player-Structure#actiontickcount-structure|ActionTickCount Structure]]
+**See:** ActionTickCount Structure section in [[Player-Structure]]
 
 ### Database Queries
 
@@ -265,7 +265,7 @@ local oTarget = Object.GetObjByName("PlayerName")  -- Fast find
 
 **Performance:** C++ iterators are 10-20x faster than manual Lua loops. Use for timer functions processing many objects.
 
-**See:** [[Global-Functions#object-namespace|Object Namespace]]
+**See:** Object Namespace section in [[Global-Functions]]
 
 ---
 

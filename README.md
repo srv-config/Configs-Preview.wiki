@@ -66,7 +66,7 @@ The sidebar organizes documentation into logical sections:
 All internal links use GitHub Wiki format:
 ```markdown
 [[Display Text|Page-Name]]
-[[Page-Name#section|Display Text]]
+[[Page-Name|Display Text]]
 ```
 
 ### Flat File Structure
