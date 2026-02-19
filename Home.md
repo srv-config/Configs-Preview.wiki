@@ -18,7 +18,7 @@ If you encounter any issues or inaccuracies:
 ## Quick Start
 
 1. **New to Lua scripting?** Start with the [GUIDE](https://www.lua.org/pil/1.html)
-2. **Need a function?** Check [GLOBAL FUNCTIONS](GLOBAL-FUNCTIONS)
+2. **Need a function?** Check [GLOBAL FUNCTIONS](GLOBAL-FUNCTIONS.md)
 3. **Working with player?** Start with [Structures/PLAYER.md](Structures/PLAYER.md)
 4. **Working with items?** See [Structures/ITEM.md](Structures/ITEM.md)
 5. **Need examples?** Browse the Examples section below
