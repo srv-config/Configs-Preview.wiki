@@ -13,7 +13,9 @@
 
 ### ⏱️ Timing Systems
 - [[Timers|Timers]]
-- [[Timer Manager|Timer-Manager]]
-- [[Scheduler|Scheduler]]
+- [[Timers Manager|Timer-Manager]]
+- [[Event Scheduler|Scheduler]]
 
 ---
+
+*Version 1.1 | 2026-02-20 17:20 GMT+1*

@@ -60,6 +60,7 @@ end
 |-------|------|-------------|
 | `Class` | WORD | Character class code |
 | `Level` | short | Character level |
+| `Name` | string | *(read-only)* Character name (max 10 characters) |
 | `AccountId` | string | *(read-only)* Account login name |
 
 ### Health System
@@ -111,6 +112,33 @@ end
 | `Y` | BYTE | Current Y coordinate |
 | `Dir` | BYTE | Facing direction (0-7) |
 | `MapNumber` | WORD | Current map ID |
+
+### Targeting & Interaction
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `TargetNumber` | short | Target object Index (monster/player being attacked) |
+| `TargetNpcNumber` | short | NPC object Index (NPC player is interacting with) |
+
+**Usage:**
+```lua
+-- Check who player is attacking
+local oPlayer = Player.GetObjByIndex(playerIndex)
+if oPlayer and oPlayer.TargetNumber >= 0 then
+	local oTarget = Player.GetObjByIndex(oPlayer.TargetNumber)
+	if oTarget then
+		Log.Add(string.format("%s is attacking %s", oPlayer.Name, oTarget.Name))
+	end
+end
+
+-- Check which NPC player is talking to
+if oPlayer and oPlayer.TargetNpcNumber >= 0 then
+	local oNPC = Player.GetObjByIndex(oPlayer.TargetNpcNumber)
+	if oNPC and oNPC.Type == Enums.ObjectType.NPC then
+		Log.Add(string.format("%s is talking to NPC class %d", oPlayer.Name, oNPC.Class))
+	end
+end
+```
 
 ### Authority & Permissions
 
@@ -349,7 +377,7 @@ Regular monsters and items do NOT have this structure. Accessing `userData` on n
 | Field | Type | Description |
 |-------|------|-------------|
 | `VIPType` | short | VIP tier/type (-1 = none, check VIPSystem.xml for levels) |
-| `VIPMode` | char | Active VIP mode (see Enums.VipMode) |
+| `VIPMode` | int | Active VIP mode (see Enums.VipMode) |
 
 ---
 

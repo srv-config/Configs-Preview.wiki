@@ -638,13 +638,13 @@ end
 | `ItemIndex` | WORD | Item index (0-511) |
 | `ItemMinLevel` | BYTE | Minimum item level |
 | `ItemMaxLevel` | BYTE | Maximum item level |
-| `Skill` | BYTE | Has skill option (0-1) |
-| `Luck` | BYTE | Has luck option (0-1) |
-| `Option` | BYTE | Has additional option (0-1) |
-| `Anc` | BYTE | Is ancient/set item (0-1) |
-| `Socket` | BYTE | Is socket item (0-1) |
-| `Elemental` | BYTE | Is elemental item (0-1) |
-| `ErrtelRank` | BYTE | Errtel rank enabled (0-1) |
+| `Skill` | uint8_t | Has skill option (0-1) |
+| `Luck` | uint8_t | Has luck option (0-1) |
+| `Option` | uint8_t | Has additional option (0-1) |
+| `Anc` | uint8_t | Is ancient/set item (0-1) |
+| `Socket` | uint8_t | Is socket item (0-1) |
+| `Elemental` | uint8_t | Is elemental item (0-1) |
+| `ErrtelRank` | uint8_t | Errtel rank enabled (0-1) |
 | `MuunEvolutionItemType` | BYTE | Muun evolution item type |
 | `MuunEvolutionItemIndex` | WORD | Muun evolution item index |
 | `Durability` | WORD | Item durability |

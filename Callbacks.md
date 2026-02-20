@@ -674,6 +674,26 @@ end
 
 ## Inventory Management
 
+### onItemUse
+
+```lua
+function onItemUse(iResult, oPlayer, oItem, iItemSourcePos, iItemTargetPos)
+```
+
+**Type:** Sync
+
+**Called when:** Player uses right-clickable item
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `iResult` | int | Use result (-1 = error and inventory unlock, 1 = success and stop C++ code execution, 0 = success and continue C++ code execution) |
+| `oPlayer` | object (stObject) | Player moving item |
+| `oItem` | object (stItemInfo) | Item being clicked |
+| `iItemSourcePos` | int | Source inventory slot |
+| `iItemTargetPos` | int | Target inventory slot |
+
 ### onInventoryMoveItem
 
 ```lua
