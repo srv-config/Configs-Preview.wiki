@@ -2132,6 +2132,123 @@ ItemBag.CreateItem(iPlayerIndex, bagItemStruct)
 
 ---
 
+### ItemBag.Use
+```lua
+ItemBag.Use(playerIndex, bagType, param1, param2)
+```
+
+**Parameters:**
+- `playerIndex` (int): Player object index
+- `bagType` (int): Type of item bag (use Enums.ItemBagType)
+- `param1` (int): Depends on bag type (see below)
+- `param2` (int): Depends on bag type (see below)
+
+**Returns:** None
+
+**Description:** Use item bags to give items to player. The item must be registered as a bag in ItemBagScript.lua.
+
+---
+
+## Bag Types
+
+### DROP - Use Item Bag (Drop on Ground)
+```lua
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.DROP, itemId, itemLevel)
+```
+Uses an item that is registered as a bag. Contents drop at player's position.
+
+**Example:**
+```lua
+-- Use item 14/13 (registered as bag) - drops contents on ground
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.DROP, 14, 13)
+```
+
+---
+
+### INVENTORY - Use Item Bag (Give to Inventory)
+```lua
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.INVENTORY, itemId, itemLevel)
+```
+Uses an item that is registered as a bag. Contents go to player's inventory.
+
+**Example:**
+```lua
+-- Use item 14/13 (registered as bag) - gives contents to inventory
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.INVENTORY, 14, 13)
+```
+
+---
+
+### MONSTER - Drop Monster Loot
+```lua
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.MONSTER, monsterClass, oPlayer.Index)
+```
+Drops loot from specific monster type.
+
+**Example:**
+```lua
+-- Drop Golden Goblin loot
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.MONSTER, 53, oPlayer.Index)
+```
+
+---
+
+### EVENT - Event Bag
+```lua
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.EVENT, eventBagId, oPlayer.Index)
+```
+Uses event-specific bag from ItemBagScript.lua.
+
+**Example:**
+```lua
+ItemBag.Use(oPlayer.Index, Enums.ItemBagType.EVENT, 300, oPlayer.Index)
+```
+
+---
+
+## Simple Examples
+
+**Use reward box item (drop contents):**
+```lua
+function UseRewardBox(oPlayer)
+    local boxItemId = 14
+    local boxLevel = 13
+    ItemBag.Use(oPlayer.Index, Enums.ItemBagType.DROP, boxItemId, boxLevel)
+    Message.Send(0, oPlayer.Index, 0, "Reward box opened!")
+end
+```
+
+**Use reward box item (to inventory):**
+```lua
+function UseRewardBox(oPlayer)
+    local boxItemId = 14
+    local boxLevel = 13
+    ItemBag.Use(oPlayer.Index, Enums.ItemBagType.INVENTORY, boxItemId, boxLevel)
+    Message.Send(0, oPlayer.Index, 0, "Rewards received!")
+end
+```
+
+**Event reward:**
+```lua
+function GiveEventReward(oPlayer)
+    ItemBag.Use(oPlayer.Index, Enums.ItemBagType.EVENT, 500, oPlayer.Index)
+    Message.Send(0, oPlayer.Index, 0, "Event reward received!")
+end
+```
+
+**Drop boss loot:**
+```lua
+function DropBossLoot(oPlayer, bossClass)
+    ItemBag.Use(oPlayer.Index, Enums.ItemBagType.MONSTER, bossClass, oPlayer.Index)
+end
+```
+
+---
+
+**Note:** For DROP and INVENTORY types, the item (itemId + itemLevel) must be registered as a bag in ItemBagScript.lua.
+
+---
+
 ## Buff Namespace
 
 Buff management functions.
@@ -3006,6 +3123,115 @@ Utility.FireCracker(iPlayerIndex)
 ```lua
 Utility.FireCracker(iPlayerIndex)
 ```
+
+---
+
+### Utility.SendEventTimer
+```lua
+Utility.SendEventTimer(playerIndex, milliseconds, countUp, displayType, deleteTimer)
+```
+
+**Parameters:**
+- `playerIndex` (int): Player object index
+- `milliseconds` (int): Timer duration in milliseconds (1000 = 1 second)
+- `countUp` (int): Count direction - `0` = count down, `1` = count up
+- `displayType` (int): Text label type (see table below)
+- `deleteTimer` (int): Remove before expiry - `0` = show timer normally, `1` = remove immediately
+
+**Display Types:**
+| Value | Text Shown |
+|-------|------------|
+| `0` | No text |
+| `1` | "Time limit" |
+| `2` | "Remaining time" |
+| `3` | "Hunting time" |
+| `5` | "Survival time" |
+
+**Returns:** None
+
+**Description:** Sends a visual countdown or countup timer directly to a specific player's screen. The timer automatically disappears when it reaches zero. Use `deleteTimer = 1` only when you need to remove the timer before it naturally expires.
+
+**Usage:**
+```lua
+-- Show 60-second countdown with "Remaining time" text
+Utility.SendEventTimer(oPlayer.Index, 60000, 0, 2, 0)
+-- Player sees: "Remaining time: 01:00" counting down
+-- Automatically disappears after 60 seconds
+
+-- Show 30-second countup with "Hunting time" text
+Utility.SendEventTimer(oPlayer.Index, 30000, 1, 3, 0)
+-- Player sees: "Hunting time: 00:00" counting up to 00:30
+-- Automatically disappears after 30 seconds
+
+-- Cancel/remove the timer before it expires
+-- IMPORTANT: displayType must match the timer you're removing!
+Utility.SendEventTimer(oPlayer.Index, 0, 0, 2, 1)
+-- Must use same displayType (2) as when created
+```
+
+**Examples:**
+```lua
+-- Show buff duration (auto-removes when done)
+function ShowBuffTimer(oPlayer, durationSeconds)
+    local ms = durationSeconds * 1000
+    Utility.SendEventTimer(oPlayer.Index, ms, 0, 2, 0)
+    -- Timer automatically disappears after durationSeconds
+end
+
+-- Cancel buff timer early
+function CancelBuffTimer(oPlayer)
+    -- Must use same displayType (2) as in ShowBuffTimer!
+    Utility.SendEventTimer(oPlayer.Index, 0, 0, 2, 1)
+    -- Removes timer immediately before it expires
+end
+
+-- Event registration with cancel
+local eventTimerType = 3  -- Store type for later removal
+
+function ShowRegistrationTimer(oPlayer, durationSeconds)
+    local ms = durationSeconds * 1000
+    Utility.SendEventTimer(oPlayer.Index, ms, 1, eventTimerType, 0)
+end
+
+function CancelRegistration(oPlayer)
+    -- Use same type as ShowRegistrationTimer
+    Utility.SendEventTimer(oPlayer.Index, 0, 0, eventTimerType, 1)
+end
+```
+
+**Important Notes:**
+- This is a **visual-only** timer - no callback fires when it expires
+- Timer **automatically disappears** when countdown/countup finishes
+- The timer counts automatically on client side
+- **CRITICAL:** When removing early (`deleteTimer = 1`), you **must** use the same `displayType` as when you created the timer
+- To update the timer, send a new one with same type (replaces previous one)
+
+**Common Mistake:**
+```lua
+-- ❌ WRONG - displayType doesn't match!
+Utility.SendEventTimer(oPlayer.Index, 60000, 0, 2, 0)  -- Created with type 2
+Utility.SendEventTimer(oPlayer.Index, 0, 0, 1, 1)      -- Trying to remove with type 1 (won't work!)
+
+-- ✅ CORRECT - displayType matches
+Utility.SendEventTimer(oPlayer.Index, 60000, 0, 2, 0)  -- Created with type 2
+Utility.SendEventTimer(oPlayer.Index, 0, 0, 2, 1)      -- Removing with type 2 (works!)
+```
+
+**Difference from Timer.Create:**
+
+| Feature | Timer.Create | Utility.SendEventTimer |
+|---------|--------------|------------------------|
+| Visual display | ✓ Yes | ✓ Yes |
+| Callback when expires | ✓ Yes | ✗ No |
+| Auto-cleanup on expiry | ✓ Yes | ✓ Yes |
+| Named timers | ✓ Yes | ✗ No |
+| Multiple players at once | ✓ Yes | ✗ One at a time |
+| Control functions | ✓ Yes (Start/Stop/Remove) | ✗ Manual only |
+| Removal | By name | By matching type |
+
+**When to use:**
+- Use **Timer.Create** when you need to execute code when time expires
+- Use **Utility.SendEventTimer** for pure visual indicators where you handle logic separately
 
 ---
 

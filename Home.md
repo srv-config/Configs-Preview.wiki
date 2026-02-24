@@ -29,7 +29,7 @@ If you encounter any issues or inaccuracies:
 
 ### Structures
 
-C++ objects exposed to Lua - these cannot be instantiated, only accessed through functions:
+Game Server objects exposed to Lua - these cannot be instantiated, only accessed through functions:
 
 - **[[Player Object|Player-Structure]]** - Main player/character object (stObject)
   - Player fields (Index, Level, Life, Mana, etc.)
@@ -262,8 +262,6 @@ local bossCount = Object.CountMonstersOnMap(2, function(oMonster)
 end)
 local oTarget = Object.GetObjByName("PlayerName")  -- Fast find
 ```
-
-**Performance:** C++ iterators are 10-20x faster than manual Lua loops. Use for timer functions processing many objects.
 
 **See:** Object Namespace section in [[Global-Functions]]
 

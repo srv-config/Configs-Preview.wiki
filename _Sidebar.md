@@ -13,7 +13,6 @@
 
 ### ⏱️ Timing Systems
 - [[Timers|Timers]]
-- [[Timers Manager|Timer-Manager]]
 - [[Event Scheduler|Scheduler]]
 
 ---

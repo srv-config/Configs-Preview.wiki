@@ -634,17 +634,17 @@ end
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `ItemType` | BYTE | Item type (0-15) |
+| `ItemType` | BYTE | Item type (0-21) |
 | `ItemIndex` | WORD | Item index (0-511) |
-| `ItemMinLevel` | BYTE | Minimum item level |
-| `ItemMaxLevel` | BYTE | Maximum item level |
-| `Skill` | uint8_t | Has skill option (0-1) |
-| `Luck` | uint8_t | Has luck option (0-1) |
-| `Option` | uint8_t | Has additional option (0-1) |
-| `Anc` | uint8_t | Is ancient/set item (0-1) |
-| `Socket` | uint8_t | Is socket item (0-1) |
-| `Elemental` | uint8_t | Is elemental item (0-1) |
-| `ErrtelRank` | uint8_t | Errtel rank enabled (0-1) |
+| `ItemMinLevel` | BYTE | Minimum item level (0-15) |
+| `ItemMaxLevel` | BYTE | Maximum item level (0-15) |
+| `Skill` | short | Has skill option (-1, 0, 1) |
+| `Luck` | short | Has luck option (-1, 0, 1) |
+| `Option` | short | Has additional option (-1, 0, 1-7) |
+| `Anc` | short | Is ancient/set item (0-1) |
+| `Socket` | short | Is socket item (-2, 0-5) |
+| `Elemental` | short | Is elemental item (-1, 0-5) |
+| `ErrtelRank` | short | Errtel rank enabled (1-5) |
 | `MuunEvolutionItemType` | BYTE | Muun evolution item type |
 | `MuunEvolutionItemIndex` | WORD | Muun evolution item index |
 | `Durability` | WORD | Item durability |
