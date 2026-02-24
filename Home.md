@@ -308,15 +308,6 @@ Scripts/
 │   ├── Enums.lua           (Enumerations)
 │   ├── Structs.lua         (Type hints for structures - optional)
 │   └── GlobalFunctions.lua (Type hints for functions - optional)
-├── Reference/
-│   ├── README           (This file)
-│   ├── 
-│   │   ├── PLAYER       (Player + userData + ActionTickCount)
-│   │   ├── ITEM         (ItemAttr + CreateItemInfo + ItemInfo + BagItem)
-│   │   └── DATABASE     (QueryResultDS + QueryResultJS)
-│   └── 
-│       ├── GLOBAL_FUNCTIONS
-│       └── CALLBACKS
 ├── Includes/
 │   └── EventScheduler.lua  (Event scheduler system)
 ├── Callbacks.lua           (Event handlers)
