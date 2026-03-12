@@ -601,24 +601,59 @@ Log.Add("Repeating: " .. stats.repeatingCount)
 
 ## Quick Reference
 
-| Function | Purpose |
-|----------|---------|
-| `Timer.Create` | One-shot timer (fires once) |
-| `Timer.CreateRepeating` | Repeating timer (fires repeatedly) |
-| `Timer.RepeatNTimes` | Limited repeats (fires N times) |
-| `Timer.Remove` | Remove by ID |
-| `Timer.RemoveByName` | Remove by name |
-| `Timer.Exists` | Check if exists by ID |
-| `Timer.ExistsByName` | Check if exists by name |
-| `Timer.Start` | Start/resume timer |
-| `Timer.Stop` | Pause timer |
-| `Timer.IsActive` | Check if running |
-| `Timer.GetRemaining` | Get time left (ms) |
-| `Timer.AddVisualPlayer` | Add player to visual |
-| `Timer.RemoveVisualPlayer` | Remove player from visual |
-| `Timer.SetVisualPlayers` | Replace all visual players |
-| `Timer.GetCount` | Get total timer count |
-| `Timer.GetStats` | Get detailed statistics |
+### Creation Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Timer.Create` | `(interval, name, callback, [aliveTime], [players], [visualType], [countUp])` | `number` (ID) | One-shot timer - fires once after delay |
+| `Timer.CreateRepeating` | `(interval, name, callback, [aliveTime], [players], [visualType], [countUp])` | `number` (ID) | Repeating timer - fires every interval |
+| `Timer.RepeatNTimes` | `(interval, name, count, callback, [players], [visualType], [countUp])` | `number` (ID) | Limited repeating - fires N times |
+
+**Parameters:**
+- `interval` - Time in milliseconds (1000 = 1 second)
+- `name` - Unique timer name (string)
+- `callback` - Function to call when timer fires
+- `count` - Number of times to repeat (RepeatNTimes only)
+- `aliveTime` - Auto-remove after this time (optional, default = never)
+- `players` - Player index (number) or table of indices (optional)
+- `visualType` - Display type: 0=none, 1=time limit, 2=remaining, 3=hunting, 5=survival (optional, default=0)
+- `countUp` - true=count up, false=count down (optional, default=false)
+
+---
+
+### Control Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Timer.Start` | `(timerID)` | `boolean` | Start/resume timer |
+| `Timer.Stop` | `(timerID)` | `boolean` | Pause timer (can be restarted) |
+| `Timer.Remove` | `(timerID)` | `boolean` | Remove timer completely |
+| `Timer.RemoveByName` | `(name)` | `boolean` | Remove timer by name |
+
+---
+
+### Query Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Timer.Exists` | `(timerID)` | `boolean` | Check if timer exists |
+| `Timer.ExistsByName` | `(name)` | `boolean` | Check if timer exists by name |
+| `Timer.IsActive` | `(timerID)` | `boolean` | Check if timer is running |
+| `Timer.GetRemaining` | `(timerID)` | `number` | Get remaining time in milliseconds (-1 if not active) |
+| `Timer.GetCount` | `()` | `number` | Get total number of timers |
+| `Timer.GetStats` | `()` | `table` | Get detailed statistics (totalCount, activeCount, etc.) |
+
+---
+
+### Visual Functions
+
+| Function | Parameters | Returns | Description |
+|----------|------------|---------|-------------|
+| `Timer.AddVisualPlayer` | `(timerID, playerIndex)` | `boolean` | Add player to visual timer |
+| `Timer.RemoveVisualPlayer` | `(timerID, playerIndex)` | `boolean` | Remove player from visual timer |
+| `Timer.SetVisualPlayers` | `(timerID, playerTable)` | `boolean` | Replace all visual players |
+
+**Note:** Functions return `true` on success, `false` on failure (except creation functions which return timer ID or -1 on error)
 
 ---
 

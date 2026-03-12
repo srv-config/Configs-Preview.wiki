@@ -11,10 +11,11 @@
 - [[Global Functions|Global-Functions]]
 - [[Callbacks|Callbacks]]
 
-### ⏱️ Timing Systems
+### ⏱️ Event & Timing Systems
 - [[Timers|Timers]]
 - [[Event Scheduler|Scheduler]]
+- [[Event Monster Tracker|Event-MonsterTracker]]
 
 ---
 
-*Version 1.1 | 2026-02-20 17:20 GMT+1*
+*Version 1.2 | 2026-03-12 15:50 GMT+1*

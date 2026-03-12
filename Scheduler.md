@@ -81,29 +81,58 @@ end
 ```
 
 ### Scheduler.CheckEventNotices
-Check which events should send notice at current time.
+Check which events should send notice at current time, with remaining time information.
 
 ```lua
-eventTypes = Scheduler.CheckEventNotices()
+notices = Scheduler.CheckEventNotices()
 ```
 
-**Returns:** `table` - Array of event type IDs that need notice
+**Returns:** `table` - Array of EventNotice objects
+
+**EventNotice Structure:**
+- `type` (number): Event type ID
+- `secondsRemaining` (number): Seconds until event starts
 
 **Example:**
 ```lua
-local noticeEvents = Scheduler.CheckEventNotices()
-for _, eventType in ipairs(noticeEvents) do
-    local name = Scheduler.GetEventName(eventType)
-    local remaining = Scheduler.GetRemainingTime(eventType)
+local notices = Scheduler.CheckEventNotices()
+for _, notice in ipairs(notices) do
+    local name = Scheduler.GetEventName(notice.type)
+    local timeStr = FormatTimeRemaining(notice.secondsRemaining)
     
-    if remaining > 0 then
-        local mins = math.floor(remaining / 60)
-        Message.Send(-1, 1, string.format(
-            "%s starts in %d minutes!", name, mins
-        ))
+    Message.Send(0, -1, 0, name .. " starts in " .. timeStr .. "!")
+    Log.Add(string.format("[Notice] %s starting in %s", name, timeStr))
+end
+```
+
+**Helper Function Example:**
+```lua
+-- Format seconds into human-readable time string
+local function FormatTimeRemaining(seconds)
+    if seconds < 60 then
+        return string.format("%d second%s", seconds, seconds ~= 1 and "s" or "")
+    elseif seconds < 3600 then
+        local minutes = math.floor(seconds / 60)
+        return string.format("%d minute%s", minutes, minutes ~= 1 and "s" or "")
+    else
+        local hours = math.floor(seconds / 3600)
+        local minutes = math.floor((seconds % 3600) / 60)
+        if minutes == 0 then
+            return string.format("%d hour%s", hours, hours ~= 1 and "s" or "")
+        else
+            return string.format("%d hour%s %d minute%s", 
+                hours, hours ~= 1 and "s" or "",
+                minutes, minutes ~= 1 and "s" or "")
+        end
     end
 end
 ```
+
+**Output Examples:**
+- "Blood Castle starts in 5 minutes!"
+- "Devil Square starts in 1 hour 30 minutes!"
+- "Golden Invasion starts in 45 seconds!"
+
 
 ### Scheduler.GetEventName
 Get event name by type ID.
@@ -559,6 +588,25 @@ end
 
 **Note:** Use -1 or omit attribute to match "any" value for that component.
 
+## Data Structures
+
+### EventNotice
+Returned by `Scheduler.CheckEventNotices()`. Contains event type and time until start.
+
+**Properties:**
+- `type` (number): Event type ID
+- `secondsRemaining` (number): Seconds until event starts
+
+**Example:**
+```lua
+local notices = Scheduler.CheckEventNotices()
+for _, notice in ipairs(notices) do
+    print(string.format("Event %d starts in %d seconds", notice.type, notice.secondsRemaining))
+end
+```
+
+**Note:** EventNotice is a C++ usertype registered with Sol3. Access fields directly as shown above.
+
 ## Best Practices
 
 1. **Check Frequency**: Call `CheckEventStarts()`, `CheckEventEnds()`, `CheckEventNotices()` every second if using second-precision, otherwise every minute is sufficient
@@ -573,6 +621,10 @@ end
 
 6. **Error Handling**: Check return values (-1 indicates inactive/invalid event)
 
+7. **Notice Formatting**: Use helper functions like `FormatTimeRemaining()` to display user-friendly time strings instead of raw seconds
+
+8. **EventNotice Access**: Access EventNotice fields directly (`notice.type`, `notice.secondsRemaining`), not as function calls
+
 ## Notes
 
 - Scheduler automatically prevents duplicate triggers within the same second
@@ -581,6 +633,8 @@ end
 - Time components support wildcards (-1 = any)
 - All time functions return -1 for inactive events
 - Progress and remaining time require event to have duration defined
+- `CheckEventNotices()` returns EventNotice objects (not just event type IDs) with time information included
+- EventNotice is a C++ usertype - access fields directly, not as methods
 
 ## See Also
 - [[Timer API|Timers]] - For custom timers
