@@ -1,4 +1,4 @@
-# C++ STRUCTURES REFERENCE
+﻿# C++ STRUCTURES REFERENCE
 
 Complete reference for C++ objects exposed to Lua scripting system.
 
@@ -37,7 +37,7 @@ All objects share the same structure with common fields like `Index`, `MapNumber
 | `Connected` | int | Connection state (1 = connected, 0 = disconnected) |
 | `UserNumber` | int | *(read-only)* Unique user session number |
 | `DBNumber` | int | *(read-only)* Database character ID (memb_guid) |
-| `LangCode` | int | Client language code (ID) |
+| `LangCode` | int | *(s7+ only)* Client language code (ID) |
 
 **Type field usage:**
 ```lua
@@ -180,8 +180,8 @@ end
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `CombatPower` | int | Total combat power rating |
-| `CombatPowerAttackDamage` | int | Combat power from attack damage |
+| `CombatPower` | int | *(s7+ only)* Total combat power rating |
+| `CombatPowerAttackDamage` | int | *(s7+ only)* Combat power from attack damage |
 | `Defense` | int | Total defense value |
 | `AttackRating` | int | Attack success rating |
 | `DefenseRating` | int | Defense/block success rating |
@@ -189,6 +189,8 @@ end
 | `MagicSpeed` | int | Magic/skill cast speed value |
 
 ### Pentagram System - General
+
+> ⚠️ **Not available in s6** — All Pentagram fields below do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -239,6 +241,13 @@ end
 |-------|------|-------------|
 | `Live` | unsigned char | Alive state (1 = alive, 0 = dead) |
 
+### Trade
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `TradeMoney` | int | Amount of Zen placed in the current trade window |
+| `TradeOk` | int | Trade confirmation state (1 = player pressed OK) |
+
 ### Action Tick Counters
 
 | Field | Type | Description |
@@ -287,7 +296,7 @@ oPlayer:GetWarehouseItem(iWarehousePos)
 **Parameters:**
 - `iWarehousePos` (int): Warehouse slot index (0 to WAREHOUSE_SIZE-1)
 
-**Returns:** 
+**Returns:**
 - `CItem` object if valid item exists at position
 - `nil` if no item or invalid position
 
@@ -300,6 +309,40 @@ if item ~= nil then
     Log.Add("Item found in warehouse slot 0")
 end
 ```
+
+---
+
+#### GetTradeItem
+
+```lua
+oPlayer:GetTradeItem(iTradePos)
+```
+
+**Parameters:**
+- `iTradePos` (int): Trade box slot index (0 to TRADE_BOX_SIZE-1)
+
+**Returns:**
+- `CItem` object if valid item exists at position
+- `nil` if no item or invalid position
+
+---
+
+#### SetIfState / GetIfStateUse / GetIfStateState / GetIfStateType
+
+```lua
+oPlayer:SetIfState(btUse, btState, btType)
+oPlayer:GetIfStateUse()
+oPlayer:GetIfStateState()
+oPlayer:GetIfStateType()
+```
+
+**Description:** Controls the player's UI interface state (open windows/dialogs).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `btUse` | BYTE | Whether the interface is in use (0-1) |
+| `btState` | BYTE | Current interface state value |
+| `btType` | BYTE | Interface type identifier |
 
 ---
 
@@ -356,28 +399,29 @@ Regular monsters and items do NOT have this structure. Accessing `userData` on n
 | `MasterNextExp` | UINT64 | Experience required for next master level |
 | `ThirdTreePoint` | int | Available master level points in third skill tree |
 | `UsedThirdTreePoint` | int | Used master level points in third skill tree |
-| `FourthTreePoint` | int | Available master level points in fourth skill tree |
-| `UsedFourthTreePoint` | int | Used master level points in fourth skill tree |
+| `FourthTreePoint` | int | *(s7+ only)* Available master level points in fourth skill tree |
+| `UsedFourthTreePoint` | int | *(s7+ only)* Used master level points in fourth skill tree |
 
 ### Currency
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `Money` | int | Zen (gold) amount |
-| `Ruud` | int | Ruud currency amount |
+| `Ruud` | int | *(s7+ only)* Ruud currency amount |
 
 ### Reset System
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `Resets` | int | Total resets performed within the day |
+| `Resets` | int | Total resets performed |
+| `ResetsToday` | int | *(s7+ only)* Resets performed today (daily counter) |
 
 ### VIP System
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `VIPType` | short | VIP tier/type (-1 = none, check VIPSystem.xml for levels) |
-| `VIPMode` | int | Active VIP mode (see Enums.VipMode) |
+| `VipType` | short | *(s7+ only)* VIP tier/type (-1 = none in s7+, 0 = none in s6; check VIPSystem.xml for levels) |
+| `VipMode` | int | *(s7+ only)* Active VIP mode (see Enums.VipMode) |
 
 ---
 
@@ -550,8 +594,8 @@ local oPlayer = Player.GetObjByIndex(iPlayerIndex)
 if oPlayer ~= nil then
     local userData = oPlayer.userData
     
-    if userData.VIPType >= 0 then
-        Log.Add(string.format("VIP Type: %d, Mode: %d", userData.VIPType, userData.VIPMode))
+    if userData.VipType >= 0 then
+        Log.Add(string.format("VIP Type: %d, Mode: %d", userData.VipType, userData.VipMode))
     else
         Log.Add("Player is not VIP")
     end

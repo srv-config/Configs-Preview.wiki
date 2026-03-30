@@ -1,4 +1,4 @@
-# Item Structures
+﻿# Item Structures
 
 Complete reference for item-related C++ structures exposed to Lua.
 
@@ -10,6 +10,7 @@ Complete reference for item-related C++ structures exposed to Lua.
 - [CreateItemInfo Structure](#createiteminfo-structure)
 - [ItemInfo Structure](#iteminfo-structure)
 - [BagItem Structure](#bagitem-structure)
+- [BagItemResult Structure](#bagitemresult-structure)
 - [Usage Examples](#usage-examples)
 
 ---
@@ -54,10 +55,10 @@ Complete reference for item-related C++ structures exposed to Lua.
 |-------|------|-------------|
 | `DamageMin` | WORD | Minimum physical damage (0-65535) |
 | `DamageMax` | WORD | Maximum physical damage (0-65535) |
-| `AttackRate` | WORD | Attack success rating bonus (0-65535) |
+| `AttackRate` | WORD | *(s7+ only)* Attack success rating bonus (0-65535) |
 | `DefenseRate` | WORD | Defense/block success rating bonus (0-65535) |
 | `Defense` | WORD | Defense value (0-65535) |
-| `CombatPower` | int | Combat power rating |
+| `CombatPower` | int | *(s7+ only)* Combat power rating |
 | `MagicPower` | int | Magic power rating |
 
 ### Speed
@@ -112,10 +113,12 @@ Complete reference for item-related C++ structures exposed to Lua.
 | Field | Type | Description |
 |-------|------|-------------|
 | `SkillType` | int | Associated skill type |
-| `MasteryGrade` | BYTE | Mastery system grade |
-| `LegendaryGrade` | BYTE | Legendary item grade |
+| `MasteryGrade` | BYTE | *(s7+ only)* Mastery system grade |
+| `LegendaryGrade` | BYTE | *(s7+ only)* Legendary item grade |
 
 ### Pentagram
+
+> ⚠️ **Not available in s6** — All Pentagram fields below do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -133,10 +136,10 @@ Complete reference for item-related C++ structures exposed to Lua.
 | `PersonalStore` | BYTE | Can be sold in personal shop (0-1) |
 | `StoreWarehouse` | BYTE | Can be stored in warehouse (0-1) |
 | `SellToNPC` | BYTE | Can be sold to NPC vendors (0-1) |
-| `ExpensiveItem` | BYTE | Is marked as expensive item (0-1) |
+| `ExpensiveItem` | BYTE | *(s7+ only)* Is marked as expensive item (0-1) |
 | `Repair` | BYTE | Can be repaired (0-1) |
 | `ItemOverlap` | BYTE | Can stack for stackable items (0-255) |
-| `NonValue` | BYTE | Has no monetary value (0-1) |
+| `NonValue` | BYTE | *(s7+ only)* Has no monetary value (0-1) |
 
 ### Methods
 
@@ -263,7 +266,7 @@ end
 |-------|------|-------------|
 | `NewOption` | BYTE | Excellent options bitmask |
 | `SetOption` | BYTE | Set/Ancient option |
-| `ItemOptionEx` | BYTE | Item option ex (380 option) |
+| `ItemOptionEx` | BYTE | *(s7+ only)* Item option ex (380 option) |
 
 ### Time-Based
 
@@ -275,13 +278,13 @@ end
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `MainAttribute` | BYTE | Main pentagram attribute |
+| `MainAttribute` | BYTE | *(s7+ only)* Main pentagram attribute |
 
 ### Inventory
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `TargetInvenPos` | BYTE | Target inventory position (255 = auto-find slot) |
+| `TargetInvenPos` | BYTE | *(s7+ only)* Target inventory position (255 = auto-find slot) |
 
 ### Pet System
 
@@ -308,7 +311,7 @@ itemInfo:SetSocket(index, value)
 
 ---
 
-#### GetHarmonyOptionType / SetHarmonyOptionType
+#### GetHarmonyOptionType / SetHarmonyOptionType *(s7+ only)*
 
 ```lua
 itemInfo:GetHarmonyOptionType(index)
@@ -323,7 +326,7 @@ itemInfo:SetHarmonyOptionType(index, value)
 
 ---
 
-#### GetHarmonyOptionValue / SetHarmonyOptionValue
+#### GetHarmonyOptionValue / SetHarmonyOptionValue *(s7+ only)*
 
 ```lua
 itemInfo:GetHarmonyOptionValue(index)
@@ -338,7 +341,7 @@ itemInfo:SetHarmonyOptionValue(index, value)
 
 ---
 
-#### GetOptSlot / SetOptSlot
+#### GetOptSlot / SetOptSlot *(s7+ only)*
 
 ```lua
 itemInfo:GetOptSlot(index)
@@ -397,10 +400,10 @@ itemInfo:SetOptSlot(index, value)
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `AttackRate` | WORD | Attack rating |
+| `AttackRate` | WORD | *(s7+ only)* Attack rating |
 | `MagicPower` | WORD | Magic power |
 | `CurseSpell` | WORD | Curse spell |
-| `CombatPower` | WORD | Combat power |
+| `CombatPower` | WORD | *(s7+ only)* Combat power |
 
 ### Durability
 
@@ -470,9 +473,12 @@ itemInfo:SetOptSlot(index, value)
 |-------|------|-------------|
 | `ImproveDurabilityRate` | BYTE | Improve durability rate |
 | `PeriodItemOption` | BYTE | Period item option flags |
-| `ElementalDefense` | WORD | Elemental defense |
+| `IsLoadHarmonyOptionInfo` | BOOL | *(s7+ only)* Harmony option info is loaded |
+| `ElementalDefense` | WORD | *(s7+ only)* Elemental defense |
 
 ### Legendary Options
+
+> ⚠️ **Not available in s6** — Legendary option fields do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -530,7 +536,7 @@ item:SetSocket(index, value)
 
 ---
 
-#### GetHarmonyOptionType / SetHarmonyOptionType
+#### GetHarmonyOptionType / SetHarmonyOptionType *(s7+ only)*
 
 ```lua
 item:GetHarmonyOptionType(index)
@@ -545,7 +551,7 @@ item:SetHarmonyOptionType(index, value)
 
 ---
 
-#### GetHarmonyOptionValue / SetHarmonyOptionValue
+#### GetHarmonyOptionValue / SetHarmonyOptionValue *(s7+ only)*
 
 ```lua
 item:GetHarmonyOptionValue(index)
@@ -560,7 +566,7 @@ item:SetHarmonyOptionValue(index, value)
 
 ---
 
-#### GetOptSlot / SetOptSlot
+#### GetOptSlot / SetOptSlot *(s7+ only)*
 
 ```lua
 item:GetOptSlot(index)
@@ -643,10 +649,11 @@ end
 | `Option` | short | Has additional option (-1, 0, 1-7) |
 | `Anc` | short | Is ancient/set item (0-1) |
 | `Socket` | short | Is socket item (-2, 0-5) |
-| `Elemental` | short | Is elemental item (-1, 0-5) |
-| `ErrtelRank` | short | Errtel rank enabled (1-5) |
-| `MuunEvolutionItemType` | BYTE | Muun evolution item type |
-| `MuunEvolutionItemIndex` | WORD | Muun evolution item index |
+| `Exc` | short | 🔵 *(s6 only)* Is excellent item (-1, 0-1) |
+| `Elemental` | short | *(s7+ only)* Is elemental item (-1, 0-5) |
+| `ErrtelRank` | short | *(s7+ only)* Errtel rank enabled (1-5) |
+| `MuunEvolutionItemType` | BYTE | *(s7+ only)* Muun evolution item type |
+| `MuunEvolutionItemIndex` | WORD | *(s7+ only)* Muun evolution item index |
 | `Durability` | WORD | Item durability |
 | `Duration` | DWORD | Item duration |
 
@@ -654,7 +661,7 @@ end
 
 **Note:** All array methods use 1-based indexing
 
-#### GetSocket / SetSocket
+#### GetSocket / SetSocket *(s7+ only)*
 
 ```lua
 bagItem:GetSocket(index)
@@ -669,7 +676,7 @@ bagItem:SetSocket(index, value)
 
 ---
 
-#### GetExc / SetExc
+#### GetExc / SetExc *(s7+ only)*
 
 ```lua
 bagItem:GetExc(index)
@@ -684,11 +691,116 @@ bagItem:SetExc(index, value)
 
 ---
 
-#### GetOptSlot / SetOptSlot
+#### GetOptSlot / SetOptSlot *(s7+ only)*
 
 ```lua
 bagItem:GetOptSlot(index)
 bagItem:SetOptSlot(index, value)
+```
+
+**Parameters:**
+- `index` (int): Option slot (1-based)
+- `value` (int): Option value
+
+**Returns:** `int` - Option value (-1 if invalid)
+
+---
+
+## BagItemResult Structure
+
+**Access:** Via item bag system callbacks (result object passed to callback after item drop)
+
+**C++ Type:** `BAG_ITEM_RESULT_LUA`
+
+**Description:** Describes the item that was actually created/dropped from a bag drop. Passed to the bag callback as the result.
+
+### Location
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `MapNumber` | WORD | Map where item was dropped |
+| `X` | BYTE | X coordinate |
+| `Y` | BYTE | Y coordinate |
+
+### Item Identification
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `ItemNum` | int | Item type ID |
+| `ItemLevel` | BYTE | Item level |
+| `ItemDurability` | WORD | Item durability |
+
+### Basic Options
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `Option1` | BYTE | Luck option (0-1) |
+| `Option2` | BYTE | Skill option (0-1) |
+| `Option3` | BYTE | Additional option level (0-7) |
+
+### Advanced Options
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `SetOption` | BYTE | Set/Ancient option |
+| `Duration` | time_t | Item duration |
+| `ExcOption` | BYTE | 🔵 *(s6 only)* Excellent options bitmask |
+| `SocketCount` | int | 🔵 *(s6 only)* Number of sockets |
+
+### State Flags *(s7+ only)*
+
+> ⚠️ **Not available in s6** — All fields below do not exist in the s6 build.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `IsSocket` | BYTE | Item has socket(s) |
+| `IsElemental` | BYTE | Item is elemental |
+| `ErrtelRank` | BYTE | Errtel rank |
+| `MuunEvolutionItemNum` | int | Muun evolution item number |
+| `UseGremoryCase` | bool | Drop via Gremory Case |
+| `GremoryCaseType` | BYTE | Gremory Case type |
+| `GremoryCaseGiveType` | BYTE | Gremory Case give type |
+| `GremoryCaseReceiptDuration` | DWORD | Gremory Case receipt duration |
+
+### Methods *(s7+ only)*
+
+> ⚠️ **Not available in s6** — Methods below do not exist in the s6 build.
+
+#### GetSocket / SetSocket
+
+```lua
+result:GetSocket(index)
+result:SetSocket(index, value)
+```
+
+**Parameters:**
+- `index` (int): Socket slot (1-based)
+- `value` (int): Socket value
+
+**Returns:** `int` - Socket value (-1 if invalid)
+
+---
+
+#### GetExc / SetExc
+
+```lua
+result:GetExc(index)
+result:SetExc(index, value)
+```
+
+**Parameters:**
+- `index` (int): Excellent option slot (1-based)
+- `value` (int): Excellent option value
+
+**Returns:** `int` - Excellent option (-1 if invalid)
+
+---
+
+#### GetOptSlot / SetOptSlot
+
+```lua
+result:GetOptSlot(index)
+result:SetOptSlot(index, value)
 ```
 
 **Parameters:**

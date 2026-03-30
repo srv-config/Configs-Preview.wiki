@@ -1,4 +1,4 @@
-# Event Callbacks Reference
+﻿# Event Callbacks Reference
 
 Complete reference for all event callback functions triggered by game server events.
 
@@ -257,6 +257,8 @@ end
 function onDisconnectAllPlayersWithReconnect()
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+
 **Type:** Async
 
 **Called when:** Server initiates restart (disconnects players with reconnect allowed)
@@ -437,6 +439,8 @@ end
 function onPlayerLevelUp(oPlayer)
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+
 **Type:** Async
 
 **Called when:** Player gains a level
@@ -568,6 +572,8 @@ end
 ```lua
 function onPlayerReset(oPlayer)
 ```
+
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
 
 **Type:** Sync
 
@@ -731,6 +737,8 @@ end
 function onEventInventoryMoveItem(oPlayer, iItemSourcePos, iItemTargetPos, btResult)
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+
 **Type:** Async
 
 **Called when:** Player moves item in event inventory
@@ -761,6 +769,8 @@ end
 ```lua
 function onMuunInventoryMoveItem(oPlayer, iItemSourcePos, iItemTargetPos, btResult)
 ```
+
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -831,6 +841,8 @@ end
 function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+
 **Type:** Async
 
 **Called when:** Player acquires event item
@@ -862,6 +874,8 @@ end
 ```lua
 function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
+
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -1069,6 +1083,8 @@ end
 function onMapTeleport(oPlayer, iGateNumber)
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build. It fires when a gate teleport completes **without** a full map transition (same-map gate or instant warp). In s6 this code path has no Lua callback. Gate teleports **with** a full map change fire `onMoveMap` in both s6 and s7+.
+
 **Type:** Async
 
 **Called when:** Player uses map gate/portal
@@ -1161,6 +1177,59 @@ end
 ---
 
 ## Combat & Death
+
+### onCheckUserTarget
+
+```lua
+function onCheckUserTarget(oPlayer, oTarget)
+```
+
+**Type:** Sync (can block targeting)
+
+**Called when:** A player attempts to attack any target — another player (PvP) or a monster
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Attacking player |
+| `oTarget` | object (stObject) | Target (player or monster) |
+
+**Return value:**
+
+| Return | Effect |
+|--------|--------|
+| `1` (or any non-zero) | Block — attack/targeting is denied |
+| `0` or `nil` | Allow — attack proceeds normally |
+
+**Notes:**
+- Fires **before** the attack is processed, allowing full prevention
+- Fires for both **player vs. player** and **player vs. monster**
+- `oTarget` may be `nil` if target index is `<= 0` — always nil-check before use
+- Check `oTarget.Type` to distinguish between player (`Enums.ObjectType.USER`) and monster (`Enums.ObjectType.MONSTER`) targets
+
+**Usage:**
+```lua
+function onCheckUserTarget(oPlayer, oTarget)
+    if oPlayer == nil or oTarget == nil then return 0 end
+
+    -- PvP only: block attacks on players below level 50
+    if oTarget.Type == Enums.ObjectType.USER and oTarget.Level < 50 then
+        Message.Send(0, oPlayer.Index, 0, "You cannot attack players below level 50.")
+        return 1
+    end
+
+    -- Block friendly-fire within same guild
+    if oTarget.Type == Enums.ObjectType.USER and oPlayer.GuildNumber > 0 and oPlayer.GuildNumber == oTarget.GuildNumber then
+        Message.Send(0, oPlayer.Index, 0, "You cannot attack guild members.")
+        return 1
+    end
+
+    return 0
+end
+```
+
+---
 
 ### onPlayerKill
 
@@ -1335,6 +1404,8 @@ end
 function onMonsterSpawn(oMonster)
 ```
 
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+
 **Type:** Async
 
 **Called when:** Monster spawns on map
@@ -1455,6 +1526,8 @@ end
 ```lua
 function onShopSellEventItem(oPlayer, oItem)
 ```
+
+> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
 
 **Type:** Async
 
