@@ -5,6 +5,7 @@
 ### 📦 Structures
 - [[Player Object|Player-Structure]]
 - [[Item Structures|Item-Structures]]
+- [[Monster Structure|Monster-Structure]]
 - [[Database Structures|Database-Structures]]
 
 ### ⚙️ Functions
@@ -18,4 +19,4 @@
 
 ---
 
-*Version 1.3 | 2026-03-30 1:10 GMT+1*
+*Version 1.4 | 2026-04-03 15:50 GMT+2*

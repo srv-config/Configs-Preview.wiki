@@ -17,6 +17,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Stats](#stats-namespace)
 - [Inventory](#inventory-namespace)
 - [Item](#item-namespace)
+- [Monster](#monster-namespace)
 - [ItemBag](#itembag-namespace)
 - [Buff](#buff-namespace)
 - [Skill](#skill-namespace)
@@ -1958,6 +1959,78 @@ end
 
 ---
 
+### Item.IsMasterPentagram
+
+```lua
+Item.IsMasterPentagram(iItemId)
+```
+
+> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+
+**Parameters:**
+- `iItemId` (int): Item ID
+
+**Returns:** `bool` - `true` if master pentagram item, `false` otherwise
+
+**Description:** Returns whether item is a master pentagram type.
+
+**Usage:**
+```lua
+if Item.IsMasterPentagram(itemId) then
+    -- Handle master pentagram
+end
+```
+
+---
+
+### Item.IsPentagramJewel
+
+```lua
+Item.IsPentagramJewel(iItemId)
+```
+
+> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+
+**Parameters:**
+- `iItemId` (int): Item ID
+
+**Returns:** `bool` - `true` if pentagram jewel, `false` otherwise
+
+**Description:** Returns whether item is a pentagram jewel.
+
+**Usage:**
+```lua
+if Item.IsPentagramJewel(itemId) then
+    -- Handle pentagram jewel
+end
+```
+
+---
+
+### Item.IsMasterPentagramJewel
+
+```lua
+Item.IsMasterPentagramJewel(iItemId)
+```
+
+> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+
+**Parameters:**
+- `iItemId` (int): Item ID
+
+**Returns:** `bool` - `true` if master pentagram jewel, `false` otherwise
+
+**Description:** Returns whether item is a master pentagram jewel.
+
+**Usage:**
+```lua
+if Item.IsMasterPentagramJewel(itemId) then
+    -- Handle master pentagram jewel
+end
+```
+
+---
+
 ### Item.GetExcellentOption
 
 ```lua
@@ -2086,6 +2159,36 @@ Item.MakeRandomSet(iPlayerIndex, 0, false)
 
 -- Add to Gremory case
 Item.MakeRandomSet(iPlayerIndex, 1, false)
+```
+
+---
+
+## Monster Namespace
+
+Monster management functions for reading monster data.
+
+### Monster.GetAttr
+
+```lua
+Monster.GetAttr(iClass)
+```
+
+**Parameters:**
+- `iClass` (int): Monster class ID
+
+**Returns:** `MonsterAttr` - Monster attribute object, or `nil` if not found
+
+**Description:** Returns the attribute table for a monster class. Provides access to stats, combat values, resistances and other configuration data for the given monster class ID.
+
+> 📖 See [Monster Structure](Monster-Structure) for full `MonsterAttr` field reference.
+
+**Usage:**
+```lua
+local attr = Monster.GetAttr(275) -- Kundun
+if attr ~= nil then
+    Log.Add(string.format("Kundun HP: %d, Defense: %d", attr.HP, attr.Defense))
+    Log.Add(string.format("Name: %s", attr:GetName()))
+end
 ```
 
 ---

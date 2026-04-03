@@ -1455,6 +1455,73 @@ end
 
 ---
 
+### onUseDurationSkill
+
+```lua
+function onUseDurationSkill(oPlayer, aTargetIndex, iSkill, btX, btY, btDir)
+```
+
+**Type:** Sync (can prevent action)
+
+**Called when:** Player uses a duration-based skill
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player using the skill |
+| `aTargetIndex` | integer | Object index of the target |
+| `iSkill` | integer | Skill number |
+| `btX` | integer | Target X coordinate |
+| `btY` | integer | Target Y coordinate |
+| `btDir` | integer | Direction |
+
+**Return value:** Return non-zero to block the skill.
+
+**Usage:**
+```lua
+function onUseDurationSkill(oPlayer, aTargetIndex, iSkill, btX, btY, btDir)
+    if oPlayer ~= nil then
+        Log.Add(string.format("%s used duration skill %d on target %d", oPlayer.Name, iSkill, aTargetIndex))
+    end
+    return 0 -- allow
+end
+```
+
+---
+
+### onUseNormalSkill
+
+```lua
+function onUseNormalSkill(oPlayer, oTarget, iSkill)
+```
+
+**Type:** Sync (can prevent action)
+
+**Called when:** Player uses a normal (instant) skill on a target
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player using the skill |
+| `oTarget` | object (stObject) | Target of the skill |
+| `iSkill` | integer | Skill number |
+
+**Return value:** Return non-zero to block the skill.
+
+**Usage:**
+```lua
+function onUseNormalSkill(oPlayer, oTarget, iSkill)
+    if oPlayer ~= nil and oTarget ~= nil then
+        Log.Add(string.format("%s used skill %d on %s", oPlayer.Name, iSkill, oTarget.Name))
+    end
+    return 0 -- allow
+end
+```
+
+---
+
 ## Shop & Trading
 
 ### onShopBuyItem
@@ -1547,6 +1614,37 @@ function onShopSellEventItem(oPlayer, oItem)
         Log.Add(string.format("%s sold event item: %d", 
             oPlayer.Name, oItem.Type))
     end
+end
+```
+
+---
+
+### onMossMerchantUse
+
+```lua
+function onMossMerchantUse(oPlayer, iSectionId)
+```
+
+**Type:** Sync (can prevent action)
+
+**Called when:** Player interacts with Moss the Merchant
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player using Moss |
+| `iSectionId` | integer | Section/action ID selected by the player |
+
+**Return value:** Return non-zero to block the action.
+
+**Usage:**
+```lua
+function onMossMerchantUse(oPlayer, iSectionId)
+    if oPlayer ~= nil then
+        Log.Add(string.format("%s used Moss section %d", oPlayer.Name, iSectionId))
+    end
+    return 0 -- allow
 end
 ```
 
