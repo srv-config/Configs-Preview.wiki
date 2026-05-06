@@ -31,6 +31,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Scheduler](#scheduler-namespace)
 - [Utility](#utility-namespace)
 - [Log](#log-namespace)
+- [Script Loading](#script-loading)
 
 ---
 
@@ -2114,10 +2115,14 @@ Item.Create(iPlayerIndex, stItemCreate)
 
 **Returns:** None
 
-**Description:** Creates item based on CreateItemInfo structure. Can spawn on ground or in inventory.
+**Description:** Creates item based on CreateItemInfo structure. The behaviour depends on the `MapNumber` field of `CreateItemInfo`:
+
+- **`MapNumber` 0–199** — normal map number. The item drops on the ground at coordinates (`X`, `Y`) on that map. Works in both s6 and s7+.
+- **`MapNumber` 200+** *(s7+ only)* — special creation mode. The map coordinates are ignored and the value selects a specific system insertion path (inventory insert, mix system, event inventory, etc.). Use `Enums.ItemSerialCreateMapType` constants for these values.
 
 **Usage:**
 ```lua
+-- Drop item on the ground at player's position (s6 and s7+)
 local itemInfo = CreateItemInfo.new()
 itemInfo.MapNumber = oPlayer.MapNumber
 itemInfo.X = oPlayer.X
@@ -2129,7 +2134,22 @@ itemInfo.Option1 = 0
 itemInfo.Option2 = 0
 itemInfo.Option3 = 0
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = 255  -- Auto-find slot
+
+Item.Create(iPlayerIndex, itemInfo)
+```
+
+```lua
+-- Insert item into a specific inventory slot (s7+ only)
+local itemInfo = CreateItemInfo.new()
+itemInfo.MapNumber = Enums.ItemSerialCreateMapType.INVENTORY_INSERT
+itemInfo.ItemId = Helpers.MakeItemId(14, 13)  -- Jewel of Bless
+itemInfo.ItemLevel = 0
+itemInfo.Durability = 1
+itemInfo.Option1 = 0
+itemInfo.Option2 = 0
+itemInfo.Option3 = 0
+itemInfo.LootIndex = iPlayerIndex
+itemInfo.TargetInvenPos = Constants.EQUIPMENT_SLOT_RIGHT_HAND  -- must be a valid slot (s7+ only)
 
 Item.Create(iPlayerIndex, itemInfo)
 ```
@@ -3422,6 +3442,66 @@ Log.AddC(Enums.LogColor.Yellow, "Warning: Low memory")
 
 -- Using custom RGB color
 Log.AddC(Helpers.RGB(255, 0, 255), "Custom magenta message")
+```
+
+---
+
+## Script Loading
+
+Global functions for loading Lua scripts into the server scripting engine. These are called without a namespace prefix, typically from `Main.lua` during initialization.
+
+### LoadScript
+
+```lua
+LoadScript(path)
+```
+
+**Parameters:**
+- `path` (string): Relative path to the Lua script file (`.lua`)
+
+**Returns:** None
+
+**Description:** Loads and executes a Lua script file. The path is resolved automatically relative to the server's configured scripts directory.
+
+**Usage:**
+```lua
+-- In Main.lua
+LoadScript("Callbacks.lua")
+LoadScript("EventHandler.lua")
+LoadScript("Includes/EventScheduler.lua")
+```
+
+---
+
+### LoadEncryptedScript
+
+```lua
+LoadEncryptedScript(path)
+```
+
+**Parameters:**
+- `path` (string): Relative path to the encrypted Lua script file (`.lsc`)
+
+**Returns:** None
+
+**Description:** Loads and executes an encrypted Lua script file (`.lsc` format). Can be used as a drop-in replacement for `LoadScript` when the script file has been encrypted with the [IGC File Encrypt](https://www.igcn.mu/files/file/157-igc-file-encrypt/) tool. The path is resolved automatically relative to the server's configured scripts directory.
+
+**Notes:**
+- Files must be encrypted with the IGC File Encrypt tool before use
+- Use `.lsc` extension for encrypted files to distinguish them from plain `.lua` files
+- Functionally identical to `LoadScript` — only the file format differs
+
+**Usage:**
+```lua
+-- Plain script
+LoadScript("Callbacks.lua")
+
+-- Encrypted equivalent (after encrypting Callbacks.lua → Callbacks.lsc)
+LoadEncryptedScript("Callbacks.lsc")
+
+-- Mix of plain and encrypted scripts
+LoadScript("Includes/EventScheduler.lua")
+LoadEncryptedScript("EventHandler.lsc")
 ```
 
 ---

@@ -66,30 +66,30 @@ Returned by `Monster.GetAttr(iClass)`. Represents the static attribute configura
 
 | Field | Type | Access | Description |
 |-------|------|--------|-------------|
-| `PentagramMainAttribute` | integer | read-write | Main pentagram attribute |
-| `PentagramAttributePattern` | integer | read-write | Pentagram attribute pattern |
-| `PentagramDefense` | integer | read-write | Pentagram defense |
-| `PentagramAttackMin` | integer | read-write | Pentagram minimum attack |
-| `PentagramAttackMax` | integer | read-write | Pentagram maximum attack |
-| `PentagramAttackRate` | integer | read-write | Pentagram attack rating |
-| `PentagramDefenseRate` | integer | read-write | Pentagram defense rating |
+| `PentagramMainAttribute` | integer | read-write | Main pentagram attribute *(s7+ only)* |
+| `PentagramAttributePattern` | integer | read-write | Pentagram attribute pattern *(s7+ only)* |
+| `PentagramDefense` | integer | read-write | Pentagram defense *(s7+ only)* |
+| `PentagramAttackMin` | integer | read-write | Pentagram minimum attack *(s7+ only)* |
+| `PentagramAttackMax` | integer | read-write | Pentagram maximum attack *(s7+ only)* |
+| `PentagramAttackRate` | integer | read-write | Pentagram attack rating *(s7+ only)* |
+| `PentagramDefenseRate` | integer | read-write | Pentagram defense rating *(s7+ only)* |
 
 ### Advanced Stats
 
 | Field | Type | Access | Description |
 |-------|------|--------|-------------|
-| `MonsterExpLevel` | integer | read-write | Monster exp level modifier |
-| `CriticalDamageResistance` | integer | read-write | Critical damage resistance |
-| `ExcellentDamageResistance` | integer | read-write | Excellent damage resistance |
-| `DebuffApplyResistance` | integer | read-write | Debuff apply resistance |
-| `DamageAbsorb` | integer | read-write | Damage absorption |
+| `MonsterExpLevel` | integer | read-write | Monster exp level modifier *(s7+ only)* |
+| `CriticalDamageResistance` | integer | read-write | Critical damage resistance *(s7+ only)* |
+| `ExcellentDamageResistance` | integer | read-write | Excellent damage resistance *(s7+ only)* |
+| `DebuffApplyResistance` | integer | read-write | Debuff apply resistance *(s7+ only)* |
+| `DamageAbsorb` | integer | read-write | Damage absorption *(s7+ only)* |
 
 ### Flags
 
 | Field | Type | Access | Description |
 |-------|------|--------|-------------|
-| `IsEliteMonster` | boolean | read-write | Is an elite monster |
-| `IsRadiancePunishImmune` | boolean | read-write | Immune to radiance punishment |
+| `IsEliteMonster` | boolean | read-write | Is an elite monster *(s7+ only)* |
+| `IsRadiancePunishImmune` | boolean | read-write | Immune to radiance punishment *(s7+ only)* |
 
 ### Methods
 
