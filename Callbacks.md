@@ -257,7 +257,7 @@ end
 function onDisconnectAllPlayersWithReconnect()
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -439,7 +439,7 @@ end
 function onPlayerLevelUp(oPlayer)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -521,8 +521,8 @@ function onUseCommand(oPlayer, szCmd)
 
 | Return | Effect |
 |--------|--------|
-| `1` | Block command — C++ stops processing it |
-| `0` or `nil` | Allow command — C++ continues normal execution |
+| `1` | Block command - C++ stops processing it |
+| `0` or `nil` | Allow command - C++ continues normal execution |
 
 **Notes:**
 - `szCmd` is the raw string. Split it into parts in Lua using `string.gmatch(szCmd, "%S+")`.
@@ -573,7 +573,7 @@ end
 function onPlayerReset(oPlayer)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Sync
 
@@ -624,7 +624,7 @@ function onNpcTalk(oPlayer, oNpc)
 | Return | Effect |
 |--------|--------|
 | `1` | Stop processing further C++ code |
-| `0` or `nil` | Allow command — C++ continues normal execution |
+| `0` or `nil` | Allow command - C++ continues normal execution |
 
 **Usage:**
 ```lua
@@ -664,7 +664,7 @@ function onCloseWindow(oPlayer)
 | Return | Effect |
 |--------|--------|
 | `1` | Stop processing further C++ code |
-| `0` or `nil` | Allow command — C++ continues normal execution |
+| `0` or `nil` | Allow command - C++ continues normal execution |
 
 **Usage:**
 ```lua
@@ -737,7 +737,7 @@ end
 function onEventInventoryMoveItem(oPlayer, iItemSourcePos, iItemTargetPos, btResult)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -770,7 +770,7 @@ end
 function onMuunInventoryMoveItem(oPlayer, iItemSourcePos, iItemTargetPos, btResult)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -841,7 +841,7 @@ end
 function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -875,7 +875,7 @@ end
 function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -1083,7 +1083,7 @@ end
 function onMapTeleport(oPlayer, iGateNumber)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build. It fires when a gate teleport completes **without** a full map transition (same-map gate or instant warp). In s6 this code path has no Lua callback. Gate teleports **with** a full map change fire `onMoveMap` in both s6 and s7+.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build. It fires when a gate teleport completes **without** a full map transition (same-map gate or instant warp). In s6 this code path has no Lua callback. Gate teleports **with** a full map change fire `onMoveMap` in both s6 and s7+.
 
 **Type:** Async
 
@@ -1186,7 +1186,7 @@ function onCheckUserTarget(oPlayer, oTarget)
 
 **Type:** Sync (can block targeting)
 
-**Called when:** A player attempts to attack any target — another player (PvP) or a monster
+**Called when:** A player attempts to attack any target - another player (PvP) or a monster
 
 **Parameters:**
 
@@ -1199,13 +1199,13 @@ function onCheckUserTarget(oPlayer, oTarget)
 
 | Return | Effect |
 |--------|--------|
-| `1` (or any non-zero) | Block — attack/targeting is denied |
-| `0` or `nil` | Allow — attack proceeds normally |
+| `1` (or any non-zero) | Block - attack/targeting is denied |
+| `0` or `nil` | Allow - attack proceeds normally |
 
 **Notes:**
 - Fires **before** the attack is processed, allowing full prevention
 - Fires for both **player vs. player** and **player vs. monster**
-- `oTarget` may be `nil` if target index is `<= 0` — always nil-check before use
+- `oTarget` may be `nil` if target index is `<= 0` - always nil-check before use
 - Check `oTarget.Type` to distinguish between player (`Enums.ObjectType.USER`) and monster (`Enums.ObjectType.MONSTER`) targets
 
 **Usage:**
@@ -1404,7 +1404,7 @@ end
 function onMonsterSpawn(oMonster)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 
@@ -1594,7 +1594,7 @@ end
 function onShopSellEventItem(oPlayer, oItem)
 ```
 
-> ⚠️ **Not available in s6** — This callback does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
 
 **Type:** Async
 

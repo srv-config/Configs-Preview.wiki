@@ -1,4 +1,4 @@
-# Timer API - Admin Guide
+﻿# Timer API - Admin Guide
 
 ## What Are Timers?
 
@@ -265,7 +265,7 @@ end
 
 ## Managing Visual Timers
 
-> ⚠️ **Not available in s6** — `Timer.AddVisualPlayer`, `Timer.RemoveVisualPlayer` and `Timer.SetVisualPlayers` do not exist in the s6 build. In s6, visual players can only be assigned at timer creation time via the `players`, `visualType` and `countUp` parameters of `Timer.Create` / `Timer.CreateRepeating` / `Timer.RepeatNTimes`.
+> ⚠️ **Not available in s6** - `Timer.AddVisualPlayer`, `Timer.RemoveVisualPlayer` and `Timer.SetVisualPlayers` do not exist in the s6 build. In s6, visual players can only be assigned at timer creation time via the `players`, `visualType` and `countUp` parameters of `Timer.Create` / `Timer.CreateRepeating` / `Timer.RepeatNTimes`.
 
 ### Add Player to Visual Timer
 
@@ -649,7 +649,7 @@ Log.Add("Repeating: " .. stats.repeatingCount)
 
 ### Visual Functions
 
-> ⚠️ **Not available in s6** — The following functions do not exist in the s6 build.
+> ⚠️ **Not available in s6** - The following functions do not exist in the s6 build.
 
 | Function | Parameters | Returns | Description |
 |----------|------------|---------|-------------|

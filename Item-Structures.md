@@ -118,7 +118,7 @@ Complete reference for item-related C++ structures exposed to Lua.
 
 ### Pentagram
 
-> ⚠️ **Not available in s6** — All Pentagram fields below do not exist in the s6 build.
+> ⚠️ **Not available in s6** - All Pentagram fields below do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -229,9 +229,9 @@ end
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `MapNumber` | WORD | Map number where item spawns |
-| `X` | BYTE | X coordinate |
-| `Y` | BYTE | Y coordinate |
+| `MapNumber` | WORD | Controls where/how the item is created. **0–199:** real map number - item drops on the ground at (`X`, `Y`) on that map. **200+** *(s7+ only)*: special insertion mode - coordinates ignored, use `Enums.ItemSerialCreateMapType` constants to select the target system (inventory, mix, event inventory, etc.). |
+| `X` | BYTE | X coordinate (used when `MapNumber` is 0–199) |
+| `Y` | BYTE | Y coordinate (used when `MapNumber` is 0–199) |
 
 ### Item Identification
 
@@ -284,7 +284,7 @@ end
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `TargetInvenPos` | BYTE | *(s7+ only)* Target inventory position (255 = auto-find slot) |
+| `TargetInvenPos` | BYTE | *(s7+ only)* Target inventory slot position. Only used when `MapNumber` is `Enums.ItemSerialCreateMapType.STARTERINVENTORY_INSERT` (206) or `OVERLAPITEM_INVENTORY_INSERT` (210). Must be a valid slot (see `Constants.EQUIPMENT_SLOT_*` or 0–203 for main inventory). |
 
 ### Pet System
 
@@ -478,7 +478,7 @@ itemInfo:SetOptSlot(index, value)
 
 ### Legendary Options
 
-> ⚠️ **Not available in s6** — Legendary option fields do not exist in the s6 build.
+> ⚠️ **Not available in s6** - Legendary option fields do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -749,7 +749,7 @@ bagItem:SetOptSlot(index, value)
 
 ### State Flags *(s7+ only)*
 
-> ⚠️ **Not available in s6** — All fields below do not exist in the s6 build.
+> ⚠️ **Not available in s6** - All fields below do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -764,7 +764,7 @@ bagItem:SetOptSlot(index, value)
 
 ### Methods *(s7+ only)*
 
-> ⚠️ **Not available in s6** — Methods below do not exist in the s6 build.
+> ⚠️ **Not available in s6** - Methods below do not exist in the s6 build.
 
 #### GetSocket / SetSocket
 
@@ -828,15 +828,17 @@ if itemAttr ~= nil then
 end
 ```
 
-### Example 2: Create Basic Item
+### Example 2: Create Basic Item (ground drop)
 
 ```lua
 local itemInfo = CreateItemInfo.new()
+itemInfo.MapNumber = oPlayer.MapNumber
+itemInfo.X = oPlayer.X
+itemInfo.Y = oPlayer.Y
 itemInfo.ItemId = Helpers.MakeItemId(14, 13)  -- Jewel of Bless
 itemInfo.ItemLevel = 0
 itemInfo.Durability = 1
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = 255  -- Auto-find slot
 
 Item.Create(iPlayerIndex, itemInfo)
 ```
@@ -856,7 +858,6 @@ itemInfo.Option2 = 1  -- Skill
 itemInfo.Option3 = 4  -- +16
 itemInfo.NewOption = 0x3F  -- All 6 excellent options
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = 255
 
 Item.Create(iPlayerIndex, itemInfo)
 ```
@@ -921,15 +922,15 @@ if itemAttr ~= nil then
 end
 ```
 
-### Example 7: Create Item with Socket Options
+### Example 7: Create Item with Socket Options *(s7+ only)*
 
 ```lua
 local itemInfo = CreateItemInfo.new()
+itemInfo.MapNumber = Enums.ItemSerialCreateMapType.INVENTORY_INSERT  -- s7+ only
 itemInfo.ItemId = Helpers.MakeItemId(0, 0)
 itemInfo.ItemLevel = 13
 itemInfo.Durability = 255
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = 255
 
 -- Set all 5 sockets
 for i = 1, Constants.MAX_SOCKET_OPTION do
@@ -939,20 +940,20 @@ end
 Item.Create(iPlayerIndex, itemInfo)
 ```
 
-### Example 8: Create Item with Harmony Options
+### Example 8: Create Item with Harmony Options *(s7+ only)*
 
 ```lua
 local itemInfo = CreateItemInfo.new()
+itemInfo.MapNumber = Enums.ItemSerialCreateMapType.INVENTORY_INSERT  -- s7+ only
 itemInfo.ItemId = Helpers.MakeItemId(0, 0)
 itemInfo.ItemLevel = 15
 itemInfo.Durability = 255
 
--- Set harmony options
+-- Set harmony options (s7+ only)
 itemInfo:SetHarmonyOptionType(1, 5)  -- Harmony type 5
 itemInfo:SetHarmonyOptionValue(1, 100)  -- Harmony value 100
 
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = 255
 
 Item.Create(iPlayerIndex, itemInfo)
 ```

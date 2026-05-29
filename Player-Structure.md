@@ -190,7 +190,7 @@ end
 
 ### Pentagram System - General
 
-> ⚠️ **Not available in s6** — All Pentagram fields below do not exist in the s6 build.
+> ⚠️ **Not available in s6** - All Pentagram fields below do not exist in the s6 build.
 
 | Field | Type | Description |
 |-------|------|-------------|

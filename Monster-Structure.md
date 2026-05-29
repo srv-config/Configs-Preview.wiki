@@ -1,4 +1,4 @@
-# Monster Structure Reference
+﻿# Monster Structure Reference
 
 Reference for the `MonsterAttr` C++ object exposed to Lua via `Monster.GetAttr()`.
 
@@ -21,7 +21,7 @@ Reference for the `MonsterAttr` C++ object exposed to Lua via `Monster.GetAttr()
 
 Returned by `Monster.GetAttr(iClass)`. Represents the static attribute configuration of a monster class loaded from `MonsterAttr.bmd`.
 
-> ⚠️ This object cannot be created in Lua — it is a C++ object accessible only through `Monster.GetAttr()`.
+> ⚠️ This object cannot be created in Lua - it is a C++ object accessible only through `Monster.GetAttr()`.
 
 ### Basic Stats
 
@@ -99,7 +99,7 @@ Returned by `Monster.GetAttr(iClass)`. Represents the static attribute configura
 attr:GetName()
 ```
 
-**Returns:** `string` — Monster name.
+**Returns:** `string` - Monster name.
 
 ---
 
@@ -112,7 +112,7 @@ attr:GetResistance(iType)
 **Parameters:**
 - `iType` (integer): Resistance type index (0 to MAX_RESISTENCE_TYPE-1)
 
-**Returns:** `integer` — Resistance value, or `-1` if `iType` is out of range.
+**Returns:** `integer` - Resistance value, or `-1` if `iType` is out of range.
 
 ---
 

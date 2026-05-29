@@ -228,7 +228,7 @@ local maxUsers = Object.GetMaxUser()
 Object.GetMaxOnlineUser()
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Returns:** `int` - Maximum online player capacity
 
@@ -248,7 +248,7 @@ Log.Add(string.format("Max online players: %d", maxOnline))
 Object.GetMaxQueueUser()
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Returns:** `int` - Maximum queue player capacity
 
@@ -963,9 +963,9 @@ Object.AddMonster(iMonIndex, iMapNumber, iBeginX, iBeginY, iEndX, iEndY, iMonAtt
 - `iBeginY` (int): Spawn area start Y coordinate
 - `iEndX` (int): Spawn area end X coordinate
 - `iEndY` (int): Spawn area end Y coordinate
-- `iMonAttr` (int): Elemental attribute — use `Enums.ElementType` values, `0` for none
+- `iMonAttr` (int): Elemental attribute - use `Enums.ElementType` values, `0` for none
 
-**Returns:** `int` — Object index of the spawned monster, or `-1` on failure
+**Returns:** `int` - Object index of the spawned monster, or `-1` on failure
 
 **Description:** Spawns a monster of the given class on the specified map. The actual position is
 chosen randomly within the defined bounding box. The monster is fully initialized and enters the
@@ -1014,7 +1014,7 @@ Object.DelMonster(aIndex)
 **Parameters:**
 - `aIndex` (int): Object index of the monster to remove
 
-**Returns:** `int` — Result of internal `gObjDel` call
+**Returns:** `int` - Result of internal `gObjDel` call
 
 **Description:** Immediately removes the monster at the given object index from the world.
 Use the index returned by `Object.AddMonster` or obtained from an iterator callback.
@@ -1248,7 +1248,7 @@ end
 Player.SetRuud(iPlayerIndex, iRuud, iObtainedRuud, bIsObtainedRuud)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iPlayerIndex` (int): Player object index
@@ -1280,7 +1280,7 @@ Player.SetRuud(iPlayerIndex, 0, -500, false)
 Player.Reset(iPlayerIndex)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iPlayerIndex` (int): Player object index
@@ -1357,7 +1357,7 @@ Player.SendLife(iPlayerIndex, iLife, flag, iShield)
 **Parameters:**
 - `iPlayerIndex` (int): Player object index
 - `iLife` (int): Life value to send
-- `flag` (int): Update flag — use `Enums.HPManaUpdateFlag` values
+- `flag` (int): Update flag - use `Enums.HPManaUpdateFlag` values
 - `iShield` (int): Shield value to send
 
 **Returns:** None
@@ -1395,7 +1395,7 @@ Player.SendMana(iPlayerIndex, iMana, flag, iBP)
 **Parameters:**
 - `iPlayerIndex` (int): Player object index
 - `iMana` (int): Mana value to send
-- `flag` (int): Update flag — use `Enums.HPManaUpdateFlag` values
+- `flag` (int): Update flag - use `Enums.HPManaUpdateFlag` values
 - `iBP` (int): AG/stamina value to send
 
 **Returns:** None
@@ -1894,7 +1894,7 @@ end
 Item.IsExcSocketAccessory(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build. Use `Item.GetExcellentOption()` in s6 instead.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build. Use `Item.GetExcellentOption()` in s6 instead.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -1918,7 +1918,7 @@ end
 Item.IsElemental(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -1942,7 +1942,7 @@ end
 Item.IsPentagram(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -1966,7 +1966,7 @@ end
 Item.IsMasterPentagram(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -1990,7 +1990,7 @@ end
 Item.IsPentagramJewel(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -2014,7 +2014,7 @@ end
 Item.IsMasterPentagramJewel(iItemId)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -2038,7 +2038,7 @@ end
 Item.GetExcellentOption(iItemId)
 ```
 
-> 🔵 **s6 only** — This function exists only in the s6 build.
+> 🔵 **s6 only** - This function exists only in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -2117,8 +2117,8 @@ Item.Create(iPlayerIndex, stItemCreate)
 
 **Description:** Creates item based on CreateItemInfo structure. The behaviour depends on the `MapNumber` field of `CreateItemInfo`:
 
-- **`MapNumber` 0–199** — normal map number. The item drops on the ground at coordinates (`X`, `Y`) on that map. Works in both s6 and s7+.
-- **`MapNumber` 200+** *(s7+ only)* — special creation mode. The map coordinates are ignored and the value selects a specific system insertion path (inventory insert, mix system, event inventory, etc.). Use `Enums.ItemSerialCreateMapType` constants for these values.
+- **`MapNumber` 0–199** - normal map number. The item drops on the ground at coordinates (`X`, `Y`) on that map. Works in both s6 and s7+.
+- **`MapNumber` 200+** *(s7+ only)* - special creation mode. The map coordinates are ignored and the value selects a specific system insertion path (inventory insert, mix system, event inventory, etc.). Use `Enums.ItemSerialCreateMapType` constants for these values.
 
 **Usage:**
 ```lua
@@ -2149,7 +2149,6 @@ itemInfo.Option1 = 0
 itemInfo.Option2 = 0
 itemInfo.Option3 = 0
 itemInfo.LootIndex = iPlayerIndex
-itemInfo.TargetInvenPos = Constants.EQUIPMENT_SLOT_RIGHT_HAND  -- must be a valid slot (s7+ only)
 
 Item.Create(iPlayerIndex, itemInfo)
 ```
@@ -3286,7 +3285,7 @@ Utility.FireCracker(iPlayerIndex)
 Utility.SendEventTimer(playerIndex, milliseconds, countUp, displayType, deleteTimer)
 ```
 
-> ⚠️ **Not available in s6** — This function does not exist in the s6 build.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `playerIndex` (int): Player object index
@@ -3489,7 +3488,7 @@ LoadEncryptedScript(path)
 **Notes:**
 - Files must be encrypted with the IGC File Encrypt tool before use
 - Use `.lsc` extension for encrypted files to distinguish them from plain `.lua` files
-- Functionally identical to `LoadScript` — only the file format differs
+- Functionally identical to `LoadScript` - only the file format differs
 
 **Usage:**
 ```lua
