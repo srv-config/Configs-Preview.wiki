@@ -1183,13 +1183,13 @@ Player.SaveCharacter(playerIndex)
 ```
 
 **Parameters:**
-- `playerIndex` (number): Player index
+- `oPlayer` (object): Player object (stObject)
 
 **Example:**
 ```lua
 local oPlayer = Player.GetObjByIndex(100)
 Player.SetMoney(oPlayer.Index, 100000, false)
-Player.SaveCharacter(oPlayer.Index)
+Player.SaveCharacter(oPlayer)
 Log.Add(string.format("Saved character: %s", oPlayer.Name))
 ```
 
