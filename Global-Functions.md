@@ -31,6 +31,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Scheduler](#scheduler-namespace)
 - [Utility](#utility-namespace)
 - [Log](#log-namespace)
+- [Lang](#lang-namespace)
 - [Script Loading](#script-loading)
 
 ---
@@ -3441,6 +3442,34 @@ Log.AddC(Enums.LogColor.Yellow, "Warning: Low memory")
 
 -- Using custom RGB color
 Log.AddC(Helpers.RGB(255, 0, 255), "Custom magenta message")
+```
+
+---
+
+## Lang Namespace
+
+Language text retrieval functions.
+
+### Lang.GetText
+
+```lua
+Lang.GetText(iLangID, iTextType, iTextID)
+```
+
+**Parameters:**
+- `iLangID` (int): Language code (use `oPlayer.LangCode` to get the player's language)
+- `iTextType` (int): Text category (use `Enums.eLANGUAGE_TEXT_TYPE`)
+- `iTextID` (int): Text entry ID within the category
+
+**Returns:** `string` - Localised text string
+
+**Description:** Returns a localised text string from the language database for the given language, category, and text ID.
+
+**Usage:**
+```lua
+-- Send localised message to player
+local text = Lang.GetText(oPlayer.LangCode, Enums.eLANGUAGE_TEXT_TYPE.COMMON, 1)
+Message.Send(0, oPlayer.Index, 0, text)
 ```
 
 ---
