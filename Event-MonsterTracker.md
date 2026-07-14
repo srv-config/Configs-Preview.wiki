@@ -372,7 +372,7 @@ Spawn single monster and register to tracking.
 
 ```lua
 local monsterIndex = EventMonsterTracker.SpawnAndRegister(
-	iEventType, iMonsterClass, iMapNumber, iX1, iY1, iX2, iY2, iElement
+	iEventType, iMonsterClass, iMapNumber, iX1, iY1, iX2, iY2, iElement, iDir
 )
 ```
 
@@ -385,6 +385,7 @@ local monsterIndex = EventMonsterTracker.SpawnAndRegister(
 - `iX2` (integer) - Spawn area end X
 - `iY2` (integer) - Spawn area end Y
 - `iElement` (integer) - Elemental attribute (0=none)
+- `iDir` (integer, optional) - Spawn direction (-1=random, 0-7=specific direction)
 
 **Returns:** `integer` - Monster object index or -1 if failed
 
@@ -396,6 +397,11 @@ local monsterIndex = EventMonsterTracker.SpawnAndRegister(
 if monsterIndex ~= -1 then
 	print("Spawned monster at index: " .. monsterIndex)
 end
+
+-- With specific spawn direction
+local monsterIndex2 = EventMonsterTracker.SpawnAndRegister(
+	1, 14, 0, 100, 100, 110, 110, 0, 4
+)
 ```
 
 ---
@@ -406,7 +412,7 @@ Spawn wave of monsters and register all to tracking.
 
 ```lua
 local monsters = EventMonsterTracker.SpawnWaveAndRegister(
-	iEventType, iMonsterClass, iCount, iMapNumber, iX1, iY1, iX2, iY2, iElement
+	iEventType, iMonsterClass, iCount, iMapNumber, iX1, iY1, iX2, iY2, iElement, iDir
 )
 ```
 
@@ -420,6 +426,7 @@ local monsters = EventMonsterTracker.SpawnWaveAndRegister(
 - `iX2` (integer) - Spawn area end X
 - `iY2` (integer) - Spawn area end Y
 - `iElement` (integer) - Elemental attribute (0=none)
+- `iDir` (integer, optional) - Spawn direction (-1=random, 0-7=specific direction)
 
 **Returns:** `table` - Array of spawned monster indices
 
