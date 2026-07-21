@@ -19,7 +19,7 @@ Reference for the `MonsterAttr` C++ object exposed to Lua via `Monster.GetAttr()
 
 ## MonsterAttr
 
-Returned by `Monster.GetAttr(iClass)`. Represents the static attribute configuration of a monster class loaded from `MonsterAttr.bmd`.
+Returned by `Monster.GetAttr(iClass)`. Represents the static attribute configuration of a monster.
 
 > ⚠️ This object cannot be created in Lua - it is a C++ object accessible only through `Monster.GetAttr()`.
 
