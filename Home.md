@@ -172,7 +172,7 @@ end
 DB.QueryDS(iPlayerIndex, 1, string.format("SELECT Name, cLevel, Money FROM Character WHERE Name = '%s'", playerName))
 
 -- Handle result - IMPORTANT: All values are returned as strings!
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	if iQueryNumber == 1 and oRow ~= nil then
 		local columnName = oRow:GetColumnName()
 		local valueStr = oRow:GetValue()  -- Always returns string!

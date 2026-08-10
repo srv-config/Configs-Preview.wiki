@@ -2829,7 +2829,7 @@ DB.QueryDS(iPlayerIndex, iQueryNumber, szQuery, ...)
 
 **Returns:** None
 
-**Description:** Executes SQL query on DataServer database. Results received in `DSDBQueryReceive` callback.
+**Description:** Executes SQL query on DataServer database. Results received in `onDSDBQueryReceive` callback.
 
 **Usage:**
 ```lua
@@ -2841,7 +2841,7 @@ local playerName = "TestPlayer"
 DB.QueryDS(iPlayerIndex, 1001, string.format("SELECT Name, cLevel FROM Character WHERE Name = '%s'", playerName))
 
 -- Handle results in callback
-function DSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
+function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
     if iQueryNumber == 1001 and oRow ~= nil then
         local columnName = oRow:GetColumnName()
         local value = oRow:GetValue()
@@ -2867,7 +2867,7 @@ DB.QueryJS(iPlayerIndex, iQueryNumber, szQuery, ...)
 
 **Returns:** None
 
-**Description:** Executes SQL query on JoinServer database. Results received in `JSDBQueryReceive` callback.
+**Description:** Executes SQL query on JoinServer database. Results received in `onJSDBQueryReceive` callback.
 
 **Usage:**
 ```lua
@@ -2876,7 +2876,7 @@ local accountId = "admin"
 DB.QueryJS(iPlayerIndex, 2001, string.format("SELECT memb_guid FROM MEMB_INFO WHERE memb___id = '%s'", accountId))
 
 -- Handle results in callback
-function JSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
+function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
     if iQueryNumber == 2001 and oRow ~= nil then
         local columnName = oRow:GetColumnName()
         local value = oRow:GetValue()

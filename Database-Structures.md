@@ -26,7 +26,7 @@ local playerName = oRow:GetValue()
 **Example:**
 ```lua
 -- Query returns: Level (INT), Money (BIGINT), Name (VARCHAR)
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	local columnName = oRow:GetColumnName()
 	local valueStr = oRow:GetValue()  -- Always a string!
 	
@@ -54,7 +54,7 @@ end
 
 ## QueryResultDS Structure
 
-**Access:** Via `DSDBQueryReceive` callback parameter
+**Access:** Via `onDSDBQueryReceive` callback parameter
 
 **C++ Type:** `LuaQueryResultDS`
 
@@ -78,7 +78,7 @@ oRow:GetColumnName()
 
 **Usage:**
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local columnName = oRow:GetColumnName()
     Log.Add("Column: " .. columnName)
 end
@@ -96,7 +96,7 @@ oRow:GetValue()
 
 **Usage:**
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local value = oRow:GetValue()
     Log.Add("Value: " .. value)
 end
@@ -106,10 +106,10 @@ end
 
 ### Callback Function
 
-#### DSDBQueryReceive
+#### onDSDBQueryReceive
 
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 ```
 
 **Called when:** DataServer query results are received
@@ -128,8 +128,8 @@ function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 
 **Notes:**
 
-- Large result sets are split into multiple packets (max 32 rows per packet)
-- This callback is triggered once per row in the result set
+- Large result sets are split into multiple packets (up to 32 rows per packet, fewer when the row is wide enough that 32 would not fit the transfer buffer)
+- This callback is triggered once per COLUMN, per row - a query returning 3 columns and 5 rows fires it 15 times
 - Use `iQueryNumber` to match responses with their corresponding queries
 - Check `bIsLastPacket` to know when all results have been received
 - Each `oRow` contains data for one column of the current row
@@ -140,7 +140,7 @@ function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 DB.QueryDS(iPlayerIndex, 1001, string.format("SELECT Name, Level FROM Character WHERE AccountID = '%s'", accountId))
 
 -- Receive results
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     if iQueryNumber == 1001 then
         local columnName = oRow:GetColumnName()
         local value = oRow:GetValue()
@@ -158,7 +158,7 @@ end
 
 ## QueryResultJS Structure
 
-**Access:** Via `JSDBQueryReceive` callback parameter
+**Access:** Via `onJSDBQueryReceive` callback parameter
 
 **C++ Type:** `LuaQueryResultJS` (also known as `stLuaRow`)
 
@@ -184,7 +184,7 @@ oRow:GetColumnName()
 
 **Usage:**
 ```lua
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local columnName = oRow:GetColumnName()
     Log.Add("Column: " .. columnName)
 end
@@ -202,7 +202,7 @@ oRow:GetValue()
 
 **Usage:**
 ```lua
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local value = oRow:GetValue()
     Log.Add("Value: " .. value)
 end
@@ -212,10 +212,10 @@ end
 
 ### Callback Function
 
-#### JSDBQueryReceive
+#### onJSDBQueryReceive
 
 ```lua
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 ```
 
 **Called when:** JoinServer query results are received
@@ -234,8 +234,8 @@ function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 
 **Notes:**
 
-- Large result sets are split into multiple packets (max 32 rows per packet)
-- This callback is triggered once per row in the result set
+- Large result sets are split into multiple packets (up to 32 rows per packet, fewer when the row is wide enough that 32 would not fit the transfer buffer)
+- This callback is triggered once per COLUMN, per row - a query returning 3 columns and 5 rows fires it 15 times
 - Use `iQueryNumber` to match responses with their corresponding queries
 - Check `bIsLastPacket` to know when all results have been received
 - Each `oRow` contains data for one column of the current row
@@ -246,7 +246,7 @@ function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 DB.QueryJS(iPlayerIndex, 2001, string.format("SELECT memb__id, credits FROM MEMB_INFO WHERE memb__id = '%s'", accountId))
 
 -- Receive results
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     if iQueryNumber == 2001 then
         local columnName = oRow:GetColumnName()
         local value = oRow:GetValue()
@@ -267,7 +267,7 @@ end
 ### Example 1: Basic Query Result Handler (DataServer)
 
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local columnName = oRow:GetColumnName()
     local value = oRow:GetValue()
     
@@ -281,10 +281,53 @@ function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow
 end
 ```
 
+### Example 1b: Assembling Rows (the pattern you normally want)
+
+Because the callback fires once per column, a record has to be rebuilt from the
+individual values. Key each bucket by `(iCurrentPacket, iCurrentRow)` - the row
+number restarts at 0 in every packet, so the packet number is part of the
+identity. The callbacks are asynchronous and may arrive in any order, which this
+pattern tolerates: every value writes its own column into its own bucket.
+
+```lua
+local pending = {}   -- [queryNumber] = { [packet*1000 + row] = { column = value } }
+
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+    if iQueryNumber ~= 1001 then
+        return
+    end
+
+    pending[iQueryNumber] = pending[iQueryNumber] or {}
+
+    if oRow ~= nil then
+        local key = iCurrentPacket * 1000 + iCurrentRow
+        local rows = pending[iQueryNumber]
+
+        rows[key] = rows[key] or {}
+        rows[key][oRow:GetColumnName()] = oRow:GetValue()
+    end
+
+    if bIsLastPacket == 1 then
+        for _, row in pairs(pending[iQueryNumber]) do
+            -- every value arrives as a string, convert what you need
+            local iLevel = tonumber(row.Level) or 0
+            Log.Add(string.format("%s is level %d", tostring(row.Name), iLevel))
+        end
+
+        pending[iQueryNumber] = nil
+    end
+end
+```
+
+> **Note:** an empty result set never reaches the callback at all - the server
+> drops the answer before it gets there. If a query can legitimately return zero
+> rows, do not wait for `bIsLastPacket` to tell you it finished; settle the
+> request on a timeout instead.
+
 ### Example 2: Basic Query Result Handler (JoinServer)
 
 ```lua
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     local columnName = oRow:GetColumnName()
     local value = oRow:GetValue()
     
@@ -304,7 +347,7 @@ end
 -- Global storage
 local queryResults = {}
 
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     -- Initialize storage for this query
     if queryResults[iQueryNumber] == nil then
         queryResults[iQueryNumber] = {}
@@ -341,7 +384,7 @@ end
 ### Example 4: Handle Specific Query by Number (with Type Conversion)
 
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	local columnName = oRow:GetColumnName()
 	local valueStr = oRow:GetValue()  -- Always returns string!
 	
@@ -372,7 +415,7 @@ end
 ### Example 5: Track Packet Progress
 
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     Log.Add(string.format("Processing packet %d, row %d", iCurrentPacket, iCurrentRow))
     Log.Add(string.format("Total columns in result: %d", iColumnCount))
     
@@ -401,7 +444,7 @@ function LoadCharacterData(iPlayerIndex, characterName)
 end
 
 -- Receive results
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	if iQueryNumber == 3001 then
 		local columnName = oRow:GetColumnName()
 		local valueStr = oRow:GetValue()
@@ -453,7 +496,7 @@ function CheckAccountCredits(iPlayerIndex, accountId)
 end
 
 -- Receive results
-function JSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	if iQueryNumber == 4001 then
 		local columnName = oRow:GetColumnName()
 		local valueStr = oRow:GetValue()
@@ -482,7 +525,7 @@ function LoadTopPlayers()
 end
 
 -- Receive results
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
 	if iQueryNumber == 5001 then
 		local columnName = oRow:GetColumnName()
 		local valueStr = oRow:GetValue()
@@ -524,7 +567,7 @@ end
 -- Global storage for large result sets
 local largeQueryResults = {}
 
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     if iQueryNumber == 6001 then
         Log.Add(string.format("Packet %d - Row %d of large query", iCurrentPacket, iCurrentRow))
         
@@ -557,7 +600,7 @@ end
 ### Example 10: Error Handling
 
 ```lua
-function DSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
+function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
     if iQueryNumber == 7001 then
         -- Check if query returned results
         if iCurrentRow == 0 and bIsLastPacket == 1 then
@@ -603,7 +646,7 @@ end
    - Track `iColumnCount` to know how many columns per row
 
 3. **Multi-Packet Results:**
-   - Large result sets split into packets (max 32 rows per packet)
+   - Large result sets split into packets (up to 32 rows per packet, fewer for wide rows)
    - Use `bIsLastPacket` to detect completion
    - `iCurrentPacket` increments for each packet
    - Results must be accumulated across packets
