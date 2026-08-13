@@ -60,11 +60,27 @@ scripts simply never load.
 
 ## Quick Start
 
-1. **New to Lua scripting?** Start with the [GUIDE](https://www.lua.org/pil/1.html)
-2. **Need a function?** Check [Global-Functions](Global-Functions)
-3. **Working with player?** Start with [Player-Structure](Player-Structure)
-4. **Working with items?** See [Item-Structures](Item-Structures)
-5. **Need examples?** Browse the Examples section below
+**Learn the language.** The server runs Lua 5.3 - the
+[Programming in Lua](https://www.lua.org/pil/1.html) book covers it. Client window
+scripts run [LuaJIT (Lua 5.1)](https://luajit.org/); its
+[extensions page](https://luajit.org/extensions.html) lists what differs, and
+[Which Lua am I writing?](#which-lua-am-i-writing) above spells out the traps.
+
+**Find what you need.** Each namespace and structure has its own page:
+
+| I want to | Go to |
+|-----------|-------|
+| call a server function (Player, Item, Inventory, Coin, Combat, ...) | [Global Functions](Global-Functions) |
+| read or change a player - stats, currency, VIP, cooldowns | [Player Structure](Player-Structure) |
+| create, find, template or edit an item | [Item Structures](Item-Structures) |
+| run code when the game does something (login, kill, level up, use item, command) | [Callbacks](Callbacks) |
+| read or write the game database | [Database Structures](Database-Structures) |
+| inspect a monster, or track spawns and deaths | [Monster Structure](Monster-Structure), [Monster Tracker](Event-MonsterTracker) |
+| run something on a delay or a fixed schedule | [Timers](Timers), [Scheduler](Scheduler) |
+| build an in-game window, client and server | [Lua UI](LuaUI-Home) |
+
+**See it working.** [Common Tasks](#common-tasks) below has copy-paste snippets;
+[Learning Path](#learning-path) is a longer guided route.
 
 ---
 

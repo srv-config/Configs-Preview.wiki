@@ -9,7 +9,7 @@ The two sides do not run the same Lua:
 
 | | Client | Server |
 |---|--------|--------|
-| Runtime | LuaJIT - **Lua 5.1** | **Lua 5.3** |
+| Runtime | [LuaJIT](https://luajit.org/) - **Lua 5.1** | **Lua 5.3** |
 | Integers | none; every number is a double | real 64-bit integers |
 | Bitwise and `//` operators | not available | available |
 | `string.pack` / `string.unpack` | not available | available |
@@ -21,7 +21,8 @@ Write each side in its own dialect rather than copying code between them.
 Two consequences:
 
 - **Bit twiddling.** On the server, `flags & 0xFF` is ordinary code. On the client,
-  write the arithmetic out (`flags % 256`) or use LuaJIT's `bit` library.
+  write the arithmetic out (`flags % 256`) or use LuaJIT's
+  [`bit` library](https://bitop.luajit.org/).
 - **Big numbers.** The client cannot hold an exact integer beyond 2^53, so a value
   that is exact on the server can come back rounded. See
   [Protocol](LuaUI-Protocol) for what to do about item serials.
@@ -116,6 +117,11 @@ local R   = require("Registry")
 local net = require("Net")
 local P   = require("Protocol")
 ```
+
+`require` follows the same rule as the window scan: it loads the encrypted `.usc`
+of a library whenever one is present, and falls back to a plain `.lua` **only** in
+dev mode. On a live server a library is loaded from its `.usc` and never from
+source, so the `UI\` libraries ship encrypted just like the window scripts do.
 
 Bind them to **lowercase** locals. `UI` and `Net` are global tables the client
 already provides, and a local with the same name would hide them.

@@ -1,3 +1,3 @@
 ---
 
-MuLua Scripting Plugin | [Home](Documentation Home)
+MuLua Scripting Plugin | [Home](Home)
