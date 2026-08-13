@@ -15,12 +15,55 @@ If you encounter any issues or inaccuracies:
 
 ---
 
+## Which revision applies to your files
+
+The documentation pages change over time, and the Lua files you were shipped were
+written against one point in that history. Each page carries its own revision, and the
+version list, `Lua-Versions`, maps every shipped Lua file to the minimum doc
+revision that describes it.
+
+Before you follow a page against a file you have, check that file in the version
+list and read the page at the revision it names. A page newer than your file may
+describe behaviour your version does not have yet.
+
+---
+
+## Which Lua am I writing?
+
+Two runtimes, and they are not the same language version:
+
+| Where | Runtime | Notable |
+|-------|---------|---------|
+| GameServer (`Data\Plugins\LuaAPI`) | **Lua 5.3** | real 64-bit integers, bitwise operators, `string.pack` |
+| Game client ([Lua UI](LuaUI-Home) scripts) | **LuaJIT (Lua 5.1)** | every number is a double, no bitwise operators, no `string.pack` |
+
+Everything on this page and in the function reference is the **server** side. If
+you are writing a window script for the client, keep the 5.1 rules in mind and do
+not copy helper code between the two halves unchanged.
+
+---
+
+## What you need purchased
+
+| To use | Plugin |
+|--------|--------|
+| everything on this page - callbacks, the function reference, server scripts | **LuaAPI** |
+| [Lua UI](LuaUI-Home) - client windows and controls | **LuaUI Ext**, on top of LuaAPI |
+
+**LuaUI Ext does not run on its own.** It extends LuaAPI rather than replacing it,
+so LuaUI Ext without LuaAPI leaves you with no Lua at all.
+
+The reverse is fine: LuaAPI alone gives you the whole server side, and window
+scripts simply never load.
+
+---
+
 ## Quick Start
 
 1. **New to Lua scripting?** Start with the [GUIDE](https://www.lua.org/pil/1.html)
-2. **Need a function?** Check [[Global-Functions|Global-Functions]]
-3. **Working with player?** Start with [[Player-Structure|Player-Structure]]
-4. **Working with items?** See [[Item-Structures|Item-Structures]]
+2. **Need a function?** Check [Global-Functions](Global-Functions)
+3. **Working with player?** Start with [Player-Structure](Player-Structure)
+4. **Working with items?** See [Item-Structures](Item-Structures)
 5. **Need examples?** Browse the Examples section below
 
 ---
@@ -31,30 +74,30 @@ If you encounter any issues or inaccuracies:
 
 Game Server objects exposed to Lua - these cannot be instantiated, only accessed through functions:
 
-- **[[Player Object|Player-Structure]]** - Main player/character object (stObject)
+- **[Player Object](Player-Structure)** - Main player/character object (stObject)
   - Player fields (Index, Level, Life, Mana, etc.)
   - userData substructure (Stats, Currency, VIP, Resets)
   - ActionTickCount timers (Cooldown system)
   - Methods: `GetInventoryItem()`, `GetWarehouseItem()`
 
-- **[[Item Structures|Item-Structures]]** - Item system structures
+- **[Item Structures](Item-Structures)** - Item system structures
   - ItemAttr (Read-only template from ItemList.txt)
   - CreateItemInfo (Create new items)
   - ItemInfo (Actual item instances)
   - BagItem (Item bag drop templates)
 
-- **[[Database Query Structures|Database-Structures]]** - Database query results
+- **[Database Query Structures](Database-Structures)** - Database query results
   - QueryResultDS (DataServer query results)
   - QueryResultJS (JoinServer query results)
   - Callback handlers for query responses
 
 ### Functions
 
-- **[[Global Functions|Global-Functions]]** - Complete API reference
+- **[Global Functions](Global-Functions)** - Complete API reference
   - 85+ functions organized in 20 namespaces
   - Server, Player, Item, Inventory, Combat, etc.
 
-- **[[Callbacks|Callbacks]]** - Event callbacks
+- **[Callbacks](Callbacks)** - Event callbacks
   - GameServer events (Initialize, Destroy, Join, Leave)
   - Player events (Login, Logout, LevelUp, Die, Respawn)
   - Item events (Use, Drop, Get, Equip, Repair)
@@ -62,6 +105,21 @@ Game Server objects exposed to Lua - these cannot be instantiated, only accessed
   - Database events (Query results)
   - Map & movement events
   - Shop & trading events
+
+### Lua UI
+
+Custom in-game windows, written in Lua on both the client and the GameServer.
+
+- **[Lua UI](LuaUI-Home)** - what the system is, and how to switch it on
+- **[File map](LuaUI-Files)** - what each script is for, and how each side loads them
+- **[Creating windows](LuaUI-Windows)** - defining, sizing and placing a window
+- **[Client and server](LuaUI-Server)** - a worked example across both halves
+- **[Designing a window](LuaUI-Design)** - drawing, frame skins, button artwork
+- **[Protocol](LuaUI-Protocol)** - actions, result codes, payload types
+- **[Scrolling and scrollbars](LuaUI-Scrolling)** - panels, lists, bar styling
+- **[Controls](LuaUI-Controls)** - labels, buttons, images, panels
+- **[Text input](LuaUI-TextInput)** - length rules, character filters, IME, encoding
+- **[Bitmap Slicer](LuaUI-BitmapSlicer)** - the tool that reads slice coordinates off an atlas for you
 
 ### Code Organization
 
@@ -110,7 +168,7 @@ if oPlayer ~= nil then
 end
 ```
 
-**See:** [[Player-Structure|Player-Structure]]
+**See:** [Player-Structure](Player-Structure)
 
 ### Working with Items
 
@@ -145,7 +203,7 @@ if invItem ~= nil then
 end
 ```
 
-**See:** [[Item-Structures|Item-Structures]]
+**See:** [Item-Structures](Item-Structures)
 
 ### Cooldown System
 
@@ -163,7 +221,7 @@ else
 end
 ```
 
-**See:** ActionTickCount Structure section in [[Player-Structure]]
+**See:** ActionTickCount Structure section in [Player-Structure](Player-Structure)
 
 ### Database Queries
 
@@ -192,7 +250,7 @@ function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentR
 end
 ```
 
-**See:** [[Database-Structures|Database-Structures]] for type conversion details
+**See:** [Database-Structures](Database-Structures) for type conversion details
 
 ### Iterating Objects (High Performance)
 
@@ -263,7 +321,7 @@ end)
 local oTarget = Object.GetObjByName("PlayerName")  -- Fast find
 ```
 
-**See:** Object Namespace section in [[Global-Functions]]
+**See:** Object Namespace section in [Global-Functions](Global-Functions)
 
 ---
 
@@ -294,26 +352,43 @@ Functions are organized in namespaces for clarity:
 | `Utility` | 3 | Random numbers, effects |
 | `Log` | 2 | Server logging |
 
-**See:** [[Global-Functions|Global-Functions]]
+**See:** [Global-Functions](Global-Functions)
 
 ---
 
 ## File Structure
 
 ```
-Scripts/
+Data\Plugins\LuaAPI\
+├── Main.lua                   entry point - loads everything below  [LuaAPI]
+├── Callbacks.lua              game event handlers                   [LuaAPI]
+├── CallbacksDB.lua            database query results                [LuaAPI]
+├── CallbacksUI.lua            window entry points                   [LuaUI Ext]
+├── EventHandler.lua           custom event handlers                 [LuaAPI]
+├── Timers.lua                 timer callbacks                       [LuaAPI]
+├── Config/
+│   └── EventScheduler.xml     scheduled event definitions           [LuaAPI]
 ├── Defines/
-│   ├── Helpers.lua          (Helper functions)
-│   ├── Constants.lua        (Game constants)
-│   ├── Enums.lua           (Enumerations)
-│   ├── Structs.lua         (Type hints for structures - optional)
-│   └── GlobalFunctions.lua (Type hints for functions - optional)
+│   ├── Helpers.lua            helper functions                      [LuaAPI]
+│   ├── Constants.lua          game constants                        [LuaAPI]
+│   ├── Enums.lua              enumerations                          [LuaAPI]
+│   ├── Structs.lua            type hints for structures (optional)  [LuaAPI]
+│   ├── GlobalFunctions.lua    type hints for functions (optional)   [LuaAPI]
+│   └── UIProtocol.lua         window ids, actions, result codes     [LuaUI Ext]
 ├── Includes/
-│   └── EventScheduler.lua  (Event scheduler system)
-├── Callbacks.lua           (Event handlers)
-├── EventHandler.lua        (Custom event handlers)
-└── Main.lua               (Entry point)
+│   ├── EventScheduler.lua     event scheduler system                [LuaAPI]
+│   ├── TimerHelpers.lua       timer helpers                         [LuaAPI]
+│   ├── SimpleXml.lua          small XML reader                      [LuaAPI]
+│   ├── UIPacket.lua           payload reader and writer             [LuaUI Ext]
+│   ├── UIWindow.lua           window registry and router            [LuaUI Ext]
+│   └── Net.lua                general, non-window channel           [LuaUI Ext]
+└── Windows/                   one file per window                   [LuaUI Ext]
 ```
+
+Both plugins put their scripts in the same folder and share the same
+subdirectories, so the tag on each line is what tells them apart - there is no
+`LuaUI Ext\` directory to look in. Load order matters and is fixed in `Main.lua`:
+a window script goes in last, after the includes it uses.
 
 ---
 
@@ -375,15 +450,15 @@ end
 
 ### Beginner
 
-1. Read [[Player-Structure|Player-Structure]] to understand player objects
-2. Check [[Global-Functions|Global-Functions]] for basic functions
+1. Read [Player-Structure](Player-Structure) to understand player objects
+2. Check [Global-Functions](Global-Functions) for basic functions
 3. Browse examples in structure documentation
 4. Look at `Callbacks.lua` for event patterns
 
 ### Intermediate
 
-1. Study [[Item-Structures|Item-Structures]] for item system
-2. Learn database queries in [[Callbacks|Callbacks]]
+1. Study [Item-Structures](Item-Structures) for item system
+2. Learn database queries in [Callbacks](Callbacks)
 3. Implement cooldown systems with ActionTickCount
 4. Create custom event handlers
 

@@ -286,7 +286,8 @@ end
 Because the callback fires once per column, a record has to be rebuilt from the
 individual values. Key each bucket by `(iCurrentPacket, iCurrentRow)` - the row
 number restarts at 0 in every packet, so the packet number is part of the
-identity. The callbacks are asynchronous and may arrive in any order, which this
+identity. Values belonging to one packet arrive in order, but separate packets
+are separate asynchronous tasks and can still arrive in any order - which this
 pattern tolerates: every value writes its own column into its own bucket.
 
 ```lua
@@ -319,10 +320,11 @@ function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentR
 end
 ```
 
-> **Note:** an empty result set never reaches the callback at all - the server
-> drops the answer before it gets there. If a query can legitimately return zero
-> rows, do not wait for `bIsLastPacket` to tell you it finished; settle the
-> request on a timeout instead.
+> **Note:** an empty result set does reach the callback - once, with `oRow` set
+> to `nil` and `bIsLastPacket` set. That is what the `oRow ~= nil` test in every
+> example is for, and it lets you finish the request normally. A query that
+> FAILS is answered with nothing at all, so that is the case worth guarding with
+> a timeout of your own.
 
 ### Example 2: Basic Query Result Handler (JoinServer)
 
@@ -682,7 +684,7 @@ end
 
 ## See Also
 
-- [[PLAYER|Player-Structure]] - Player object reference
-- [[ITEM|Item-Structures]] - Item structures
-- [[Global-Functions|Global-Functions]] - DB.QueryDS(), DB.QueryJS()
-- [[Callbacks|Callbacks]] - All callback functions
+- [PLAYER](Player-Structure) - Player object reference
+- [ITEM](Item-Structures) - Item structures
+- [Global-Functions](Global-Functions) - DB.QueryDS(), DB.QueryJS()
+- [Callbacks](Callbacks) - All callback functions

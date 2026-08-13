@@ -1020,8 +1020,8 @@ end
 
 ## See Also
 
-- [[PLAYER|Player-Structure]] - Player object reference
-- [[Global-Functions|Global-Functions]] - Global functions
+- [PLAYER](Player-Structure) - Player object reference
+- [Global-Functions](Global-Functions) - Global functions
 - `Defines/Constants.lua` - Item constants
 - `Defines/Enums.lua` - Item enumerations
 - `Defines/Helpers.lua` - Helper functions

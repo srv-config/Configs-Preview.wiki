@@ -7,6 +7,7 @@ Complete reference for all event callback functions triggered by game server eve
 ## Table of Contents
 
 - [Callback Types](#callback-types)
+- [Where Callbacks Live](#where-callbacks-live)
 - [Connection & Authentication](#connection--authentication)
 - [Server Lifecycle](#server-lifecycle)
 - [Warehouse Events](#warehouse-events)
@@ -38,6 +39,28 @@ Complete reference for all event callback functions triggered by game server eve
 - Cannot return values
 - Cannot prevent actions
 - Used for logging, notifications, custom logic
+
+---
+
+## Where Callbacks Live
+
+The server loads `Main.lua` and nothing else by itself; every other script is
+pulled in from there with `LoadScript`. Callbacks are spread over three files so
+that one very long file does not have to carry everything:
+
+| File | Holds |
+|------|-------|
+| `Callbacks.lua` | game events - everything on this page except the database section |
+| `CallbacksDB.lua` | `onDSDBQueryReceive`, `onJSDBQueryReceive` |
+| `CallbacksUI.lua` | the Lua UI entry points |
+
+The split is for readability; the server does not care which file a callback comes
+from. What it does care about is that each name is defined **once** - a second
+definition of the same callback silently replaces the first, and the one that
+loses is whichever loaded earlier.
+
+That is also why your own code is better off in its own file, loaded from
+`Main.lua`, than pasted into these: an update ships new versions of them.
 
 ---
 
@@ -500,6 +523,42 @@ end
 
 ---
 
+
+### onPlayerReset
+
+```lua
+function onPlayerReset(oPlayer)
+```
+
+> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
+
+**Type:** Sync
+
+**Called when:** Player performs character reset
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player performing reset |
+
+**Usage:**
+```lua
+function onPlayerReset(oPlayer)
+    if oPlayer ~= nil then
+        local resets = oPlayer.userData.Resets + 1
+        Log.Add(string.format("%s performed reset #%d", oPlayer.Name, resets))
+        
+        -- Award reset rewards
+        Message.Send(0, oPlayer.Index, 1, string.format("Reset #%d complete!", resets))
+    end
+end
+```
+
+---
+
+## Command Handling
+
 ### onUseCommand
 
 ```lua
@@ -562,39 +621,6 @@ function onUseCommand(oPlayer, szCmd)
 	end
 
 	return 0  -- allow all other commands
-end
-```
-
----
-
-### onPlayerReset
-
-```lua
-function onPlayerReset(oPlayer)
-```
-
-> ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
-
-**Type:** Sync
-
-**Called when:** Player performs character reset
-
-**Parameters:**
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `oPlayer` | object (stObject) | Player performing reset |
-
-**Usage:**
-```lua
-function onPlayerReset(oPlayer)
-    if oPlayer ~= nil then
-        local resets = oPlayer.userData.Resets + 1
-        Log.Add(string.format("%s performed reset #%d", oPlayer.Name, resets))
-        
-        -- Award reset rewards
-        Message.Send(0, oPlayer.Index, 1, string.format("Reset #%d complete!", resets))
-    end
 end
 ```
 
@@ -1652,6 +1678,8 @@ end
 
 ## Database Queries
 
+Both callbacks in this section live in `CallbacksDB.lua`.
+
 ### onDSDBQueryReceive
 
 ```lua
@@ -1672,7 +1700,7 @@ function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 | `iCurrentRow` | int | Current row number in packet |
 | `btColumnCount` | int | Total columns in result |
 | `btCurrentPacket` | int | Current packet number |
-| `oRow` | object (LuaQueryResultDS) | Query result row object |
+| `oRow` | object (LuaQueryResultDS) | One column value; `nil` on the single call an empty result produces |
 
 **Usage:**
 ```lua
@@ -1690,7 +1718,7 @@ function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 end
 ```
 
-**See:** [[Database-Structures|Database-Structures]] for detailed examples
+**See:** [Database-Structures](Database-Structures) for detailed examples
 
 ---
 
@@ -1714,7 +1742,7 @@ function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 | `iCurrentRow` | int | Current row number in packet |
 | `btColumnCount` | int | Total columns in result |
 | `btCurrentPacket` | int | Current packet number |
-| `oRow` | object (LuaQueryResultJS) | Query result row object |
+| `oRow` | object (LuaQueryResultJS) | One column value; `nil` on the single call an empty result produces |
 
 **Usage:**
 ```lua
@@ -1732,7 +1760,7 @@ function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 end
 ```
 
-**See:** [[Database-Structures|Database-Structures]] for detailed examples
+**See:** [Database-Structures](Database-Structures) for detailed examples
 
 ---
 
@@ -1817,7 +1845,7 @@ end
 
 ## See Also
 
-- [[PLAYER|Player-Structure]] - Player object structure
-- [[ITEM|Item-Structures]] - Item structures
-- [[DATABASE|Database-Structures]] - Database query structures
-- [[GLOBAL_FUNCTIONS|Global-Functions]] - All server functions
+- [PLAYER](Player-Structure) - Player object structure
+- [ITEM](Item-Structures) - Item structures
+- [DATABASE](Database-Structures) - Database query structures
+- [GLOBAL_FUNCTIONS](Global-Functions) - All server functions

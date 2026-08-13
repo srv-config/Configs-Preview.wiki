@@ -13,6 +13,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Server](#server-namespace)
 - [Object](#object-namespace)
 - [Player](#player-namespace)
+- [Coin](#coin-namespace)
 - [Combat](#combat-namespace)
 - [Stats](#stats-namespace)
 - [Inventory](#inventory-namespace)
@@ -32,6 +33,8 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Utility](#utility-namespace)
 - [Log](#log-namespace)
 - [Lang](#lang-namespace)
+- [UI](#ui-namespace)
+- [Net](#net-namespace)
 - [Script Loading](#script-loading)
 
 ---
@@ -1419,6 +1422,185 @@ Player.SendMana(oPlayer.Index, (oPlayer.MaxMana + oPlayer.AddMana), Enums.HPMana
 
 ---
 
+### Player.CheckItemAction
+
+```lua
+Player.CheckItemAction(oPlayer)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object
+
+**Returns:** int - `0` when the action is allowed, otherwise the reason it is not
+
+**Description:** Runs the same guard chain every native item handler runs before it
+touches the inventory. Anything that creates, deletes or moves items must call it
+and give up on a non-zero result - without it an item can be duplicated by a
+player who is, for example, mid-trade or logging out. It also normalises the
+player's inventory pointer, so call it immediately before acting rather than once
+at the top of a long handler.
+
+| Value | `Enums.ItemActionBlock` | Meaning |
+|-------|-------------------------|---------|
+| 0 | `OK` | Allowed |
+| 1 | `BAD_INDEX` | Not a connected player object |
+| 2 | `SECURITY` | Security code or item lock not confirmed |
+| 3 | `MAP_MOVE` | Moving to another map server |
+| 4 | `LOGOUT` | Logging out |
+| 5 | `PERSONAL_SHOP` | Personal shop open |
+| 6 | `GREMORY_WAIT` | Gremory Case reward still pending in the database |
+| 7 | `STORE_WAIT` | Personal store transaction still pending in the database |
+| 8 | `BATTLE_CORE` | Joined Unity Battle on a BattleCore server |
+| 9 | `IF_STATE` | Trade or NPC window open |
+| 10 | `MINING` | Mining |
+| 11 | `DUEL` | Duelling, reserved, requested or observing |
+| 12 | `TRANSACTION` | Inventory transaction already in flight |
+
+**Usage:**
+```lua
+if Player.CheckItemAction(oPlayer) ~= Enums.ItemActionBlock.OK then
+	return
+end
+
+Inventory.Insert(oPlayer.Index, oItem)
+```
+
+---
+
+## Coin Namespace
+
+All four currencies behind one set of functions, numbered the way the config
+files number them.
+
+| Type | Currency | Held on |
+|------|----------|---------|
+| 0 | Zen | character |
+| 1 | WCoin | account |
+| 2 | Goblin Point | account |
+| 3 | Ruud | character |
+
+Zen and Ruud are character fields and are written straight away; WCoin and Goblin
+Point go through the coin manager, which handles the account side. Either way the
+client is updated for you - there is no separate "send" call.
+
+### Coin.IsValidType
+
+```lua
+Coin.IsValidType(iCoinType)
+```
+
+**Parameters:**
+- `iCoinType` (int): Currency type (0-3)
+
+**Returns:** bool - `true` for a known currency
+
+**Description:** Range check for a currency type, for validating a value that came
+from a config file or from a packet.
+
+---
+
+### Coin.Get
+
+```lua
+Coin.Get(oPlayer, iCoinType)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object
+- `iCoinType` (int): Currency type (0-3)
+
+**Returns:** number - current balance, `0` for an invalid player or currency
+
+**Description:** Reads a balance. Use it for display; to decide whether something
+is affordable use `Coin.Check`, which also refuses a player who is no longer
+properly connected.
+
+---
+
+### Coin.Check
+
+```lua
+Coin.Check(oPlayer, iCoinType, iAmount)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object
+- `iCoinType` (int): Currency type (0-3)
+- `iAmount` (int): Amount to test
+
+**Returns:** bool - `true` when the player can pay
+
+**Description:** Tests affordability without taking anything. An `iAmount` of `0`
+or less is always affordable.
+
+---
+
+### Coin.Charge
+
+```lua
+Coin.Charge(oPlayer, iCoinType, iAmount)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object
+- `iCoinType` (int): Currency type (0-3)
+- `iAmount` (int): Amount to take
+
+**Returns:** bool - `true` when the amount was taken
+
+**Description:** Takes the amount, but only when the balance covers it. A `false`
+result means nothing was deducted, so it is safe to treat as "the player could not
+pay" and stop there.
+
+**Usage:**
+```lua
+-- Charge first, hand out the goods second - never the other way round
+if Coin.Charge(oPlayer, 1, iPrice) == false then
+	Message.Send(0, oPlayer.Index, 1, "Not enough " .. Coin.GetName(oPlayer, 1) .. ".")
+	return
+end
+
+Inventory.Insert(oPlayer.Index, oItem)
+```
+
+---
+
+### Coin.Add
+
+```lua
+Coin.Add(oPlayer, iCoinType, iAmount)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object
+- `iCoinType` (int): Currency type (0-3)
+- `iAmount` (int): Amount to grant
+
+**Returns:** bool - `true` when the amount was granted
+
+**Description:** Grants currency. An `iAmount` of `0` or less does nothing and
+reports success.
+
+---
+
+### Coin.GetName
+
+```lua
+Coin.GetName(oPlayer, iCoinType)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object - decides the language
+- `iCoinType` (int): Currency type (0-3)
+
+**Returns:** string - currency name, empty for an invalid type
+
+**Description:** The currency's name in the player's own language, so a message
+about a price reads correctly for every client. Pair it with `Coin.Charge`
+failures instead of hard-coding "Zen" or "WCoin" in a script.
+
+---
+
 ## Combat Namespace
 
 Combat-related functions.
@@ -2183,6 +2365,32 @@ Item.MakeRandomSet(iPlayerIndex, 1, false)
 
 ---
 
+### Item.GetOverlapLimit
+
+```lua
+Item.GetOverlapLimit(iItemNum)
+```
+
+**Parameters:**
+- `iItemNum` (int): Item number (`Type * 512 + Index`)
+
+**Returns:** int - how many fit in one inventory slot, `0` when the item does not stack
+
+**Description:** The stack limit for an item, so a script can split a reward into
+the right number of slots instead of guessing. Mastery Horns keep their limit in a
+separate table and are resolved from there.
+
+**Usage:**
+```lua
+local iLimit = Item.GetOverlapLimit(iItemNum)
+
+if iLimit == 0 then
+	-- one slot per piece
+end
+```
+
+---
+
 ## Monster Namespace
 
 Monster management functions for reading monster data.
@@ -2885,7 +3093,7 @@ function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 end
 ```
 
-**See:** [[Database-Structures|Database-Structures]] for detailed query examples
+**See:** [Database-Structures](Database-Structures) for detailed query examples
 
 ---
 
@@ -3474,6 +3682,55 @@ Message.Send(0, oPlayer.Index, 0, text)
 
 ---
 
+## UI Namespace
+
+Server side of the Lua UI window channel. Listed here for completeness - the
+window system, its wire format and the scripts around it get their own page.
+
+### UI.SendWindowUse
+
+```lua
+UI.SendWindowUse(iPlayerIndex, iWindowId, iParam, iResult, szData)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iWindowId` (int): Window id
+- `iParam` (int): Action the answer belongs to
+- `iResult` (int): Result code, `0` for success
+- `szData` (string, optional): Payload bytes
+
+**Returns:** None
+
+**Description:** Raw send on the window channel. Scripts normally use
+`UIWindow.Send`, which takes a player object and a payload writer and calls this
+underneath.
+
+---
+
+## Net Namespace
+
+Server side of the general (non-window) Lua channel, addressed by an opcode.
+
+### Net.SendPacket
+
+```lua
+Net.SendPacket(iPlayerIndex, iOpcode, szData)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iOpcode` (int): Opcode the client registered a handler for
+- `szData` (string, optional): Payload bytes
+
+**Returns:** None
+
+**Description:** Raw send on the general channel; arrives at the client as
+`Net.OnPacket(opcode, ...)`. Scripts normally use `Net.Send`, which takes a player
+object and a payload writer and calls this underneath.
+
+---
+
 ## Script Loading
 
 Global functions for loading Lua scripts into the server scripting engine. These are called without a namespace prefix, typically from `Main.lua` during initialization.
@@ -3536,8 +3793,8 @@ LoadEncryptedScript("EventHandler.lsc")
 
 ## See Also
 
-- [[CALLBACKS|Callbacks]] - Event callback reference
-- [[Player-Structure|Player-Structure]] - Player object structure
-- [[Item-Structures|Item-Structures]] - Item structures
-- [[Database-Structures|Database-Structures]] - Database query structures
+- [CALLBACKS](Callbacks) - Event callback reference
+- [Player-Structure](Player-Structure) - Player object structure
+- [Item-Structures](Item-Structures) - Item structures
+- [Database-Structures](Database-Structures) - Database query structures
 - `Defines/GlobalFunctions.lua` - Type hints for IDE

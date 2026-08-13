@@ -36,8 +36,12 @@ All objects share the same structure with common fields like `Index`, `MapNumber
 | `Type` | int | *(read-only)* Object type - see `Enums.ObjectType` (USER, MONSTER, NPC) |
 | `Connected` | int | Connection state (1 = connected, 0 = disconnected) |
 | `UserNumber` | int | *(read-only)* Unique user session number |
-| `DBNumber` | int | *(read-only)* Database character ID (memb_guid) |
+| `DBNumber` | int | *(read-only)* Database **account** ID (memb_guid) |
 | `LangCode` | int | *(s7+ only)* Client language code (ID) |
+
+> `DBNumber` identifies the **account**, not the character. One account owns
+> several characters, so a query that has to name the character being played wants
+> `oPlayer.userData.CharacterId` instead.
 
 **Type field usage:**
 ```lua
@@ -358,6 +362,16 @@ oPlayer:GetIfStateType()
 
 Regular monsters and items do NOT have this structure. Accessing `userData` on non-player objects may result in nil or undefined behavior.
 
+### Identity
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `CharacterId` | int | *(read-only)* Database character ID - the row this character is saved to |
+
+Use it as the key when a script stores its own per-character data. It survives a
+rename, which a character name does not, and it is the character rather than the
+account - `oPlayer.DBNumber` is the account.
+
 ### Base Stats
 
 | Field | Type | Description |
@@ -632,7 +646,7 @@ end
 
 ## See Also
 
-- [[GLOBAL_FUNCTIONS|Global-Functions]] - Complete function reference
-- [[CALLBACKS|Callbacks]] - Event callback reference
+- [GLOBAL_FUNCTIONS](Global-Functions) - Complete function reference
+- [CALLBACKS](Callbacks) - Event callback reference
 - `Constants.lua` - Game constants
 - `Enums.lua` - Enumeration values

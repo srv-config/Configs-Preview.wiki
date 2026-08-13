@@ -637,5 +637,5 @@ end
 - EventNotice is a C++ usertype - access fields directly, not as methods
 
 ## See Also
-- [[Timer API|Timers]] - For custom timers
-- [[Message API|Player-Structure]] - For event announcements
+- [Timer API](Timers) - For custom timers
+- [Message API](Player-Structure) - For event announcements
