@@ -331,7 +331,7 @@ function onOpenWarehouse(oPlayer)
         Log.Add(string.format("%s opened warehouse", oPlayer.Name))
         
         -- Check for VIP benefits
-        if oPlayer.userData.VIPType > 0 then
+        if oPlayer.userData.VipType > 0 then
             Message.Send(0, oPlayer.Index, 0, "VIP: Extended warehouse space active")
         end
     end

@@ -377,7 +377,7 @@ account - `oPlayer.DBNumber` is the account.
 | Field | Type | Description |
 |-------|------|-------------|
 | `Strength` | WORD | Current strength value |
-| `Dexterity` | WORD | Current dexterity value |
+| `Agility` | WORD | Current agility value |
 | `Vitality` | WORD | Current vitality value |
 | `Energy` | WORD | Current energy value |
 | `Command` | WORD | Current command value |
@@ -387,7 +387,7 @@ account - `oPlayer.DBNumber` is the account.
 | Field | Type | Description |
 |-------|------|-------------|
 | `AddStrength` | int | Additional strength stat (blue) |
-| `AddDexterity` | int | Additional dexterity stat (blue) |
+| `AddAgility` | int | Additional agility stat (blue) |
 | `AddVitality` | int | Additional vitality stat (blue) |
 | `AddEnergy` | int | Additional energy stat (blue) |
 | `AddCommand` | int | Additional command stat (blue) |

@@ -808,12 +808,12 @@ end)
 
 -- Count VIP players (0 = basic VIP, -1 = no VIP)
 local vipCount = Object.CountPlayersOnMap(0, function(oPlayer)
-    return oPlayer.userData.VIPType >= 0
+    return oPlayer.userData.VipType >= 0
 end)
 
 -- Count players with specific stats
 local strongPlayers = Object.CountPlayersOnMap(0, function(oPlayer)
-    return oPlayer.userData.Strength >= 1000 and oPlayer.userData.Dexterity >= 1000
+    return oPlayer.userData.Strength >= 1000 and oPlayer.userData.Agility >= 1000
 end)
 
 -- Complex event validation
