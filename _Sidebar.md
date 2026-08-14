@@ -28,8 +28,10 @@
 - [Scrolling and scrollbars](LuaUI-Scrolling)
 - [Controls](LuaUI-Controls)
 - [Text input](LuaUI-TextInput)
+- [Debug console](LuaUI-Console)
 - [Bitmap Slicer](LuaUI-BitmapSlicer)
+- [Encrypting scripts](LuaUI-Encrypt)
 
 ---
 
-*Version 1.8 | 2026-08-11 18:05 GMT+2*
+*Version 1.9 | 2026-08-14*

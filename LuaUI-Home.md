@@ -33,14 +33,14 @@ window scripts (`.usc`) are packed with.
 `ClientDevMode` is the developer switch, and the server pushes it to the client on
 connect - there is nothing to set on the client itself. Off, the client runs
 encrypted `.usc` scripts and nothing else, which is what a live server wants. On,
-it also loads plain `.lua` files and gives you the reload key; see
-[File map](LuaUI-Files).
+it also loads plain `.lua` files, gives you the F9 reload key and the
+[debug console](LuaUI-Console); see [File map](LuaUI-Files).
 
-`DevModeAccounts` narrows dev mode to specific accounts when `ClientDevMode=1`. Give
-it up to five comma-separated account names (`DevModeAccounts=admin,tester2`) and
-only they load plain `.lua`; everyone else gets the encrypted client. Leave it empty
-and dev mode goes to every account - convenient on a test server, not what you want
-on a live one.
+`DevModeAccounts` limits dev mode to specific accounts. Give it up to ten
+comma-separated account names (`DevModeAccounts=admin,tester2`) and only they load
+plain `.lua` and get the debug console; everyone else runs the encrypted client. An
+empty list means no one gets dev mode - it is granted only to the accounts you name
+here.
 
 ## The two halves
 

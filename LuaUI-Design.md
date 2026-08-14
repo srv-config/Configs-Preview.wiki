@@ -83,12 +83,12 @@ though what ships is the encrypted counterpart:
 In practice a UI atlas is `.tga`: the moment a frame or a button needs a
 transparent corner, the other two are out.
 
-`UI.LoadImage` returns `false` and logs the path if the bitmap did not load, which
-is worth checking for an atlas you load by hand:
+`UI.LoadImage` returns `false` if the bitmap did not load, which is worth checking
+for an atlas you load by hand:
 
 ```lua
 if UI.LoadImage(R.slot.reward, "Custom\\Interface\\UI\\Rewards.tga") == false then
-	UI.Print("Rewards.tga missing")
+	-- atlas missing: fall back or skip drawing from this slot
 end
 ```
 
