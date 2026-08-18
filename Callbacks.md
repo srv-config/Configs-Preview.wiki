@@ -16,12 +16,14 @@ Complete reference for all event callback functions triggered by game server eve
 - [Command Handling](#command-handling)
 - [NPC Interaction](#npc-interaction)
 - [Inventory Management](#inventory-management)
+- [Inventory Insert](#inventory-insert)
 - [Item Acquisition](#item-acquisition)
 - [Equipment Events](#equipment-events)
 - [Item Repair](#item-repair)
 - [Map & Movement](#map--movement)
 - [Combat & Death](#combat--death)
 - [Shop & Trading](#shop--trading)
+- [Cash Shop (X-Shop)](#cash-shop-x-shop)
 - [Database Queries](#database-queries)
 
 ---
@@ -823,12 +825,77 @@ end
 
 ---
 
+## Inventory Insert
+
+These fire whenever an item is placed into a slot of an inventory, from any source.
+`iItemPos` is the destination slot, `sItemType` the item type.
+
+### onInventoryInsertItem
+
+```lua
+function onInventoryInsertItem(oPlayer, iItemPos, sItemType)
+```
+
+**Type:** Async
+
+**Called when:** An item is inserted into the main inventory
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player receiving the item |
+| `iItemPos` | integer | Inventory slot the item was placed in |
+| `sItemType` | short | Item type ID |
+
+---
+
+### onMuunInventoryInsertItem
+
+```lua
+function onMuunInventoryInsertItem(oPlayer, iItemPos, sItemType)
+```
+
+**Type:** Async
+
+**Called when:** An item is inserted into the Muun inventory
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player receiving the Muun item |
+| `iItemPos` | integer | Muun-inventory slot the item was placed in |
+| `sItemType` | short | Item type ID |
+
+---
+
+### onEventInventoryInsertItem
+
+```lua
+function onEventInventoryInsertItem(oPlayer, iItemPos, sItemType)
+```
+
+**Type:** Async
+
+**Called when:** An item is inserted into the event inventory
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player receiving the event item |
+| `iItemPos` | integer | Event-inventory slot the item was placed in |
+| `sItemType` | short | Item type ID |
+
+---
+
 ## Item Acquisition
 
 ### onItemGet
 
 ```lua
-function onItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
 **Type:** Async
@@ -840,6 +907,7 @@ function onItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `oPlayer` | object (stObject) | Player picking up item |
+| `iItemPos` | integer | Inventory slot the item landed in |
 | `sItemType` | short | Item type ID |
 | `sItemLevel` | short | Item level |
 | `btItemDur` | BYTE | Item durability |
@@ -847,7 +915,7 @@ function onItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 
 **Usage:**
 ```lua
-function onItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
     if oPlayer ~= nil then
         local itemAttr = Item.GetAttr(sItemType)
         if itemAttr ~= nil then
@@ -864,7 +932,7 @@ end
 ### onEventItemGet
 
 ```lua
-function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onEventItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
 > ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
@@ -878,6 +946,7 @@ function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `oPlayer` | object (stObject) | Player acquiring item |
+| `iItemPos` | integer | Event-inventory slot the item landed in |
 | `sItemType` | short | Item type ID |
 | `sItemLevel` | short | Item level |
 | `btItemDur` | BYTE | Item durability |
@@ -885,7 +954,7 @@ function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement
 
 **Usage:**
 ```lua
-function onEventItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onEventItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
     if oPlayer ~= nil then
         Log.Add(string.format("%s got event item: %d +%d", 
             oPlayer.Name, sItemType, sItemLevel))
@@ -898,7 +967,7 @@ end
 ### onMuunItemGet
 
 ```lua
-function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onMuunItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
 ```
 
 > ⚠️ **Not available in s6** - This callback does not exist in the s6 build.
@@ -912,6 +981,7 @@ function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `oPlayer` | object (stObject) | Player acquiring Muun |
+| `iItemPos` | integer | Muun-inventory slot the item landed in |
 | `sItemType` | short | Item type ID |
 | `sItemLevel` | short | Item level |
 | `btItemDur` | BYTE | Item durability |
@@ -919,7 +989,7 @@ function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
 
 **Usage:**
 ```lua
-function onMuunItemGet(oPlayer, sItemType, sItemLevel, btItemDur, btItemElement)
+function onMuunItemGet(oPlayer, iItemPos, sItemType, sItemLevel, btItemDur, btItemElement)
     if oPlayer ~= nil then
         Log.Add(string.format("%s acquired Muun: %d +%d", 
             oPlayer.Name, sItemType, sItemLevel))
@@ -1673,6 +1743,190 @@ function onMossMerchantUse(oPlayer, iSectionId)
     return 0 -- allow
 end
 ```
+
+---
+
+## Cash Shop (X-Shop)
+
+These are **Sync** guards fired from the in-game Cash Shop (X-Shop). Return `0` to allow
+the action; return non-zero to block it - that value becomes the result code sent to the
+client. Two object types are passed in: `CashShopItemList` (the shop row) and
+`CashShopItemInfo` (the item template), both described at the end of this section.
+
+### onCashShopItemBuy
+
+```lua
+function onCashShopItemBuy(oPlayer, oItemList, oItemInfo)
+```
+
+**Type:** Sync (return non-zero to block)
+
+**Called when:** Player buys a single (non-package) cash shop item
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Buyer |
+| `oItemList` | CashShopItemList | The shop row being bought |
+| `oItemInfo` | CashShopItemInfo | The item template |
+
+**Returns:** integer - `0` to allow, non-zero to block (sent to the client as the result code)
+
+**Usage:**
+```lua
+function onCashShopItemBuy(oPlayer, oItemList, oItemInfo)
+    if oPlayer ~= nil then
+        Log.Add(string.format("%s buying cash item %d for %d",
+            oPlayer.Name, oItemInfo:GetItemCode(), oItemList.Price))
+    end
+    return 0
+end
+```
+
+---
+
+### onCashShopPackageBuy
+
+```lua
+function onCashShopPackageBuy(oPlayer, oItemList)
+```
+
+**Type:** Sync (return non-zero to block)
+
+**Called when:** Player buys a cash shop package
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Buyer |
+| `oItemList` | CashShopItemList | The package row (PackageID > 0) |
+
+**Returns:** integer - `0` to allow, non-zero to block
+
+---
+
+### onCashShopItemGift
+
+```lua
+function onCashShopItemGift(oPlayer, oItemList, oItemInfo, szTargetName, szGiftMessage)
+```
+
+**Type:** Sync (return non-zero to block)
+
+**Called when:** Player gifts a single cash shop item to another account
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Sender |
+| `oItemList` | CashShopItemList | The shop row being gifted |
+| `oItemInfo` | CashShopItemInfo | The item template |
+| `szTargetName` | string | Recipient account name |
+| `szGiftMessage` | string | Gift message |
+
+**Returns:** integer - `0` to allow, non-zero to block
+
+---
+
+### onCashShopPackageGift
+
+```lua
+function onCashShopPackageGift(oPlayer, oItemList, szTargetName, szGiftMessage)
+```
+
+**Type:** Sync (return non-zero to block)
+
+**Called when:** Player gifts a cash shop package to another account
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Sender |
+| `oItemList` | CashShopItemList | The package row (PackageID > 0) |
+| `szTargetName` | string | Recipient account name |
+| `szGiftMessage` | string | Gift message |
+
+**Returns:** integer - `0` to allow, non-zero to block
+
+---
+
+### onCashShopItemUse
+
+```lua
+function onCashShopItemUse(oPlayer, iUniqueCode, iAuthCode, iItemID)
+```
+
+**Type:** Sync (return non-zero to block)
+
+**Called when:** Player uses an item from the cash (gift) inventory
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player using the item |
+| `iUniqueCode` | integer | Cash item unique code |
+| `iAuthCode` | integer | Cash item auth code |
+| `iItemID` | integer | Cash item ID |
+
+**Returns:** integer - `0` to allow, non-zero to block
+
+---
+
+### CashShopItemList
+
+The shop row passed to the buy/gift callbacks. All fields are read-only.
+
+| Field / Method | Type | Description |
+|----------------|------|-------------|
+| `Guid` | integer | Row GUID |
+| `ItemIndex` | integer | Item index |
+| `ItemSubIndex` | integer | Item sub-index |
+| `ItemOptionSelect` | integer | Selected option |
+| `PackageID` | integer | Package id (0 when not a package) |
+| `CoinType` | integer | Currency type |
+| `Price` | integer | Price |
+| `ItemInfoGUID` | integer | Linked `CashShopItemInfo` GUID |
+| `ItemInfoID` | integer | Linked `CashShopItemInfo` ID |
+| `Category` | integer | Shop category |
+| `GoblinPoint` | integer | Goblin point value |
+| `EnableForSale` | integer | Sellable flag |
+| `EnableForGift` | integer | Giftable flag |
+| `RandomItemPackage` | integer | Random-item package flag |
+| `IsPackage()` | boolean | True when `PackageID > 0` |
+
+---
+
+### CashShopItemInfo
+
+The item template passed to the single-item buy/gift callbacks. All fields are read-only.
+
+| Field / Method | Type | Description |
+|----------------|------|-------------|
+| `GUID` | integer | Item-info GUID |
+| `ID` | integer | Item-info ID |
+| `ItemGroup` | integer | Item group |
+| `ItemIndex` | integer | Item index within the group |
+| `ItemLevel` | integer | Item level |
+| `Durability` | integer | Durability |
+| `Skill` | integer | Skill flag |
+| `Luck` | integer | Luck flag |
+| `Option` | integer | Option level |
+| `SetOption` | integer | Ancient/set option |
+| `SocketCount` | integer | Socket count |
+| `Attribute` | integer | Item attribute |
+| `Type` | integer | Item type |
+| `Duration` | integer | Period/expiry time |
+| `Rank` | integer | Item rank |
+| `GetItemCode()` | integer | Full item code, `ITEMGET(ItemGroup, ItemIndex)` |
+| `GetDescription()` | string | Item description text |
+| `GetExc(index)` | integer | Excellent option, index `1..MAX_ITEM_EXC_OPTION` (-1 if out of range) |
+| `GetSocket(index)` | integer | Socket option, index `1..MAX_SOCKET_OPTION` (-1 if out of range) |
+| `GetOptSlot(index)` | integer | Option slot, index `1..MAX_OPTSLOT` (-1 if out of range) |
 
 ---
 

@@ -308,10 +308,27 @@ local lbl = w:getLabel(3)
 | `UI.GetTextWidth(text)` | measured width of a string |
 | `UI.ToCodePage(s)` / `UI.FromCodePage(s)` / `UI.CodePage()` | encoding, see [Text input](LuaUI-TextInput) |
 | `UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` | screen-space draws, inside a render callback only |
-| `UI.Print(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (colour optional, from `Enums.Color`) |
+| `Log.Add(text)` / `Log.AddC(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (`AddC` colour from `Enums.Color`) |
+| `Lang.GetText(type, id)` / `Lang.TYPE.*` | localised text from `CustomText.bmd`, see [Localised text](#localised-text) |
 
 `ui.Window` covers everything `UI.NewWindow` does and adds layout, skinning and
 placement, so reach for the raw call only when you have a reason to.
+
+## Localised text
+
+`Lang.GetText` reads a string out of the client's `CustomText.bmd`, so a window can
+show text in whatever language the player runs:
+
+```lua
+lbl.text = Lang.GetText(Lang.TYPE.ItemBank, 16)
+```
+
+`Lang.TYPE.<Section>` names a section of the file - by its XML node name - and the
+second argument is the entry `id`. A missing entry comes back as `"Missing Text: <id>"`,
+never `nil`.
+
+Adding your own sections, the fallback helper and encoding the `.bmd` are on their own
+page: **[Custom text](LuaUI-CustomText)**.
 
 ## Mouse and keyboard
 

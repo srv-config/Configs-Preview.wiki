@@ -19,6 +19,47 @@ only hides the button; checking them here actually enforces it.
 If no handler is registered for a window id, the open is allowed. That is
 deliberate, so a purely decorative window needs no server code.
 
+### One window at a time
+
+The gate is also where you stop a second window from landing on top of one the
+player already has open. `oPlayer:GetIfStateType()` reads their interface state -
+`Enums.IfState.NONE` when nothing is open, or a value like `TRADE`, `SHOP`,
+`WAREHOUSE` or an NPC dialog when a native interface holds them.
+
+```lua
+UIWindow.OnOpen(S.id, function(oPlayer)        -- S = your window's protocol table
+	if oPlayer:GetIfStateType() ~= Enums.IfState.NONE then
+		return 1   -- refuse: a trade, shop, warehouse, NPC... is already open
+	end
+
+	oPlayer:SetIfState(1, 0, Enums.IfState.LUAWINDOW)   -- mark the player busy
+	return 0
+end)
+```
+
+Reading the state refuses the open while another interface is up. Setting it to
+`LUAWINDOW` does the reverse - the native systems now treat the player as busy and
+will not start a trade or a shop over your window, and a second Lua window meets the
+same guard and is refused.
+
+**If you set it, you must clear it.** There is no server-side close event for a Lua
+window - the engine reports opens and uses, never closes. Send a close action from
+the client like any other use message, and clear the state in its handler:
+
+```lua
+UIWindow.On(S.id, S.CLOSE, function(oPlayer)   -- S.CLOSE: a use action you define
+	oPlayer:SetIfState(0, 0, Enums.IfState.NONE)
+end)
+```
+
+All of this is optional. A window that is fine to sit alongside a trade or a shop
+never touches `IfState` - most decorative or informational panels do not. Reach
+for it only when your window must be mutually exclusive with other interfaces. And if
+you want the check but not the block, keep the guard and drop the `SetIfState` pair -
+reading `GetIfStateType` on open costs nothing and can never leave a player stuck
+busy. The full type list is in
+[Player structure](Player-Structure#setifstate--getifstateuse--getifstatestate--getifstatetype).
+
 ## The protocol entry
 
 Both sides need the same numbers. Client, in `UI\Protocol.lua`:

@@ -340,13 +340,45 @@ oPlayer:GetIfStateState()
 oPlayer:GetIfStateType()
 ```
 
-**Description:** Controls the player's UI interface state (open windows/dialogs).
+**Description:** The interface state marks which window or dialog the player has open -
+trade, shop, warehouse, an NPC dialog, a Lua window, and so on. The server sets it
+when a window opens and clears it on close; scripts usually only read it, to refuse an
+action while the player is busy in another interface.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `btUse` | BYTE | Whether the interface is in use (0-1) |
-| `btState` | BYTE | Current interface state value |
-| `btType` | BYTE | Interface type identifier |
+| `btUse` | BYTE | `0` = nothing open, `1` = an interface is open |
+| `btState` | BYTE | sub-state, `0`-`15`; type-specific, usually `0` |
+| `btType` | BYTE | which interface - an `Enums.IfState` value (below) |
+
+**`Enums.IfState`** - the `btType` values:
+
+| Name | Value | | Name | Value |
+|------|-------|--|------|-------|
+| `NONE` | 0 | | `NPC_EVENT` | 12 |
+| `TRADE` | 1 | | `DARK_TRAINER` | 13 |
+| `PARTY` | 2 | | `GUILD_RELATIONSHIP` | 14 |
+| `SHOP` | 3 | | `SIEGE_MACHINE_ATTACK` | 15 |
+| `GUILD` | 4 | | `SIEGE_MACHINE_DEFENSE` | 16 |
+| `GUILDMASTER` | 5 | | `CASHSHOP` | 19 |
+| `WAREHOUSE` | 6 | | `JEWELMIX` | 20 |
+| `CHAOSBOX` | 7 | | `PENTAGRAMMIXBOX` | 21 |
+| `EVENTCHIP` | 9 | | `HARMONYRENEWAL` | 22 |
+| `QUESTNPC` | 10 | | `ENCHANTITEMMIX` | 23 |
+| `CHARTRANSFER` | 11 | | `WINGVOUCHER` | 24 |
+| | | | `LUAWINDOW` | 25 |
+
+`LUAWINDOW` (25) is the type for a custom Lua UI window. Unlike the native interfaces,
+the engine does not set it for you - the window's server script sets it on open and
+clears it on close (there is no automatic close event for a Lua window). See
+[One window at a time](LuaUI-Server#one-window-at-a-time) for the open-gate pattern.
+
+```lua
+-- refuse an action while the player is busy in another interface
+if oPlayer:GetIfStateType() ~= Enums.IfState.NONE then
+    return
+end
+```
 
 ---
 

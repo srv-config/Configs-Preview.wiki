@@ -916,44 +916,6 @@ end
 
 ---
 
-### Object.GetObjByName
-
-```lua
-Object.GetObjByName(playerName)
-```
-
-**Parameters:**
-- `playerName` (string): Player character name
-
-**Returns:** `object|nil` - Player object if found, `nil` otherwise
-
-**Description:** Optimized player search with early exit. More efficient than `Player.GetObjByName()` for single lookups.
-
-**Usage:**
-```lua
--- Find and teleport player
-local oTarget = Object.GetObjByName("PlayerName")
-if oTarget ~= nil then
-    Move.ToMap(oTarget.Index, 0, 130, 130)
-    Log.Add(string.format("Teleported %s", oTarget.Name))
-else
-    Log.Add("Player not found or offline")
-end
-
--- Check if player is online
-function IsPlayerOnline(playerName)
-    return Object.GetObjByName(playerName) ~= nil
-end
-
--- Send message to specific player
-local oPlayer = Object.GetObjByName("Admin")
-if oPlayer ~= nil then
-    Message.Send(0, oPlayer.Index, 1, "GM message")
-end
-```
-
----
-
 ### Object.AddMonster
 
 ```lua
@@ -1004,6 +966,35 @@ function SpawnEventWave(mapNumber, monClass, count, x1, y1, x2, y2)
     end
     Log.Add(string.format("Spawned %d/%d monsters on map %d", spawned, count, mapNumber))
     return spawned
+end
+```
+
+---
+
+### Object.AddNPC
+
+```lua
+Object.AddNPC(iNPCIndex, iMapNumber, iX, iY, iNpcType)
+```
+
+**Parameters:**
+- `iNPCIndex` (int): NPC class ID
+- `iMapNumber` (int): Map number
+- `iX` (int): X coordinate
+- `iY` (int): Y coordinate
+- `iNpcType` (int): NPC type - use `Enums.NPCType` values
+
+**Returns:** `int` - Object index of the spawned NPC, or `-1` on failure
+
+**Description:** Spawns an NPC at a fixed tile on the given map. Unlike `Object.AddMonster`,
+which takes a bounding box, an NPC stands on a single coordinate.
+
+**Usage:**
+```lua
+-- Place an NPC at a fixed tile (see Enums.NPCType for the type value)
+local idx = Object.AddNPC(253, 0, 127, 90, 0)
+if idx < 0 then
+    Log.Add("[Error] Failed to spawn NPC")
 end
 ```
 
@@ -1110,13 +1101,25 @@ Player.GetObjByName(szPlayerName)
 
 **Returns:** `object` - Player object (stObject), or `nil` if not found
 
-**Description:** Finds player by name and returns their object.
+**Description:** Looks up an online player by character name and returns their object,
+scanning the player list with an early exit on the first match. Returns `nil` when no
+online player has that name (offline, or the name is wrong). This is the by-name lookup
+for the whole server - it is bound only under `Player`.
 
 **Usage:**
 ```lua
-local oPlayer = Player.GetObjByName("PlayerName")
-if oPlayer ~= nil then
-    Log.Add(string.format("Found player at index: %d", oPlayer.Index))
+-- Find a player and teleport them
+local oTarget = Player.GetObjByName("PlayerName")
+if oTarget ~= nil then
+    Move.ToMap(oTarget.Index, 0, 130, 130)
+    Log.Add(string.format("Teleported %s", oTarget.Name))
+else
+    Log.Add("Player not found or offline")
+end
+
+-- Check if a player is online
+function IsPlayerOnline(playerName)
+    return Player.GetObjByName(playerName) ~= nil
 end
 ```
 
@@ -1183,7 +1186,7 @@ Player.SetMoney(iPlayerIndex, -500000, false)
 Save character data to database.
 
 ```lua
-Player.SaveCharacter(playerIndex)
+Player.SaveCharacter(oPlayer)
 ```
 
 **Parameters:**
@@ -1278,10 +1281,10 @@ Player.SetRuud(iPlayerIndex, 0, -500, false)
 
 ---
 
-### Player.Reset
+### Player.DoReset
 
 ```lua
-Player.Reset(iPlayerIndex)
+Player.DoReset(iPlayerIndex)
 ```
 
 > ⚠️ **Not available in s6** - This function does not exist in the s6 build.
@@ -1295,7 +1298,7 @@ Player.Reset(iPlayerIndex)
 
 **Usage:**
 ```lua
-Player.Reset(iPlayerIndex)
+Player.DoReset(iPlayerIndex)
 Log.Add(string.format("Player %d performed reset", iPlayerIndex))
 ```
 
@@ -1422,6 +1425,131 @@ Player.SendMana(oPlayer.Index, (oPlayer.MaxMana + oPlayer.AddMana), Enums.HPMana
 
 ---
 
+### Player.SendTradeOkButton
+
+```lua
+Player.SendTradeOkButton(iPlayerIndex, btFlag)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `btFlag` (int): OK-button state sent to the client
+
+**Returns:** None
+
+**Description:** Sends the trade "OK" button state to the player's client, updating the
+trade window. It only refreshes the client display - pair it with `Player.TradeOkButton`
+when you drive the trade flow from script.
+
+**Usage:**
+```lua
+Player.SendTradeOkButton(oPlayer.Index, 1)
+```
+
+---
+
+### Player.SendTradeCancel
+
+```lua
+Player.SendTradeCancel(iPlayerIndex, btResult)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `btResult` (int): Reason code shown to the client
+
+**Returns:** None
+
+**Description:** Sends a trade cancel/result packet to the player's client. The result
+code tells the client why the trade ended.
+
+| Code | Meaning |
+|------|---------|
+| 0 | Canceled |
+| 2 | Inventory full |
+| 3 | Request canceled |
+| 4 | Reinforced item |
+| 5 | Request canceled |
+| 6 | Pentagram limit exceeded |
+| 7 | 255+ Errtels equipped |
+
+**Usage:**
+```lua
+Player.SendTradeCancel(oPlayer.Index, 2)   -- inventory full
+```
+
+---
+
+### Player.SendTradeResponse
+
+```lua
+Player.SendTradeResponse(bResponse, iPlayerIndex, szName, iLevel, iGuildNumber)
+```
+
+**Parameters:**
+- `bResponse` (boolean): `true` to accept the trade request, `false` to decline
+- `iPlayerIndex` (int): Player object index receiving the packet
+- `szName` (string): Trade partner name
+- `iLevel` (int): Trade partner level (Level + MasterLevel)
+- `iGuildNumber` (int): Trade partner guild number
+
+**Returns:** None
+
+**Note:** Unlike the other `Player.*` helpers, the response flag comes first and the
+player index second - keep the order shown above.
+
+**Description:** Sends a trade-request response packet to the player's client, naming the
+partner and their level and guild.
+
+**Usage:**
+```lua
+Player.SendTradeResponse(true, oPlayer.Index, oPartner.Name, oPartner.Level, oPartner.GuildNumber)
+```
+
+---
+
+### Player.TradeOkButton
+
+```lua
+Player.TradeOkButton(iPlayerIndex)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+
+**Returns:** None
+
+**Description:** Runs the server-side trade "OK" action for the player, as if they pressed
+OK in the trade window. Use it to advance a trade you manage from script.
+
+**Usage:**
+```lua
+Player.TradeOkButton(oPlayer.Index)
+```
+
+---
+
+### Player.TradeCancel
+
+```lua
+Player.TradeCancel(iPlayerIndex)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+
+**Returns:** None
+
+**Description:** Cancels the player's active trade on the server and closes the trade
+window.
+
+**Usage:**
+```lua
+Player.TradeCancel(oPlayer.Index)
+```
+
+---
+
 ### Player.CheckItemAction
 
 ```lua
@@ -1463,6 +1591,67 @@ if Player.CheckItemAction(oPlayer) ~= Enums.ItemActionBlock.OK then
 end
 
 Inventory.Insert(oPlayer.Index, oItem)
+```
+
+---
+
+### Player.CloseSet
+
+```lua
+Player.CloseSet(oPlayer, iCloseType)
+```
+
+**Parameters:**
+- `oPlayer` (object): Player object (stObject)
+- `iCloseType` (integer): How to close the client - an `Enums.CloseType` value
+
+**Returns:** None
+
+**Description:** Ends the player's game session server-side. Depending on `iCloseType`
+the client is disconnected, sent back to character select, or sent back to the server
+list. Mirrors the native `gObjCloseSet`.
+
+| Value | `Enums.CloseType` | Effect |
+|-------|-------------------|--------|
+| 0 | `DISCONNECT` | Log out and disconnect (back to the login screen) |
+| 1 | `SELECT_CHARACTER` | Close the game session, back to character select |
+| 2 | `SELECT_SERVER` | Back to the server list |
+
+**Usage:**
+```lua
+-- send the player back to character select
+Player.CloseSet(oPlayer, Enums.CloseType.SELECT_CHARACTER)
+```
+
+---
+
+## CashShop Namespace
+
+### CashShop.ItemBuy
+
+```lua
+CashShop.ItemBuy(iPlayerIndex, iItemInfoGUID, iItemInfoID, iPrice, btCoinType, szDescription)
+```
+
+**Parameters:**
+- `iPlayerIndex` (integer): Player index
+- `iItemInfoGUID` (integer): Cash shop item-info GUID (`CashShopItemList.ItemInfoGUID`)
+- `iItemInfoID` (integer): Cash shop item-info ID (`CashShopItemList.ItemInfoID`)
+- `iPrice` (integer): Price charged
+- `btCoinType` (integer): Currency type (`Enums.CoinType`)
+- `szDescription` (string): Description/log text for the purchase
+
+**Returns:** None
+
+**Description:** Grants a cash shop item to the player by queuing the DataServer buy
+request - the same path the native X-Shop uses. Typically called from an `onCashShop*`
+callback (see [Callbacks](Callbacks#cash-shop-x-shop)) after custom validation, using the
+ids from the `CashShopItemList` passed in.
+
+**Usage:**
+```lua
+CashShop.ItemBuy(oPlayer.Index, oItemList.ItemInfoGUID, oItemList.ItemInfoID,
+    oItemList.Price, oItemList.CoinType, "Custom grant")
 ```
 
 ---

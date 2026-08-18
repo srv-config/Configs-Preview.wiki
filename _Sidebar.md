@@ -27,6 +27,7 @@
 - [Protocol](LuaUI-Protocol)
 - [Scrolling and scrollbars](LuaUI-Scrolling)
 - [Controls](LuaUI-Controls)
+- [Custom text](LuaUI-CustomText)
 - [Text input](LuaUI-TextInput)
 - [Debug console](LuaUI-Console)
 - [Bitmap Slicer](LuaUI-BitmapSlicer)
@@ -34,4 +35,4 @@
 
 ---
 
-*Version 1.9 | 2026-08-14*
+*Version 1.10 | 2026-08-18*

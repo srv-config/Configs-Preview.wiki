@@ -16,7 +16,7 @@ reload (see [Turning it on](LuaUI-Home)):
 - the GameServer must push dev mode to your client - `ClientDevMode=1` in
   `PluginSettings.ini`, with your account listed in `DevModeAccounts`;
 - on a live client, or an account without dev mode, the console never opens and
-  `UI.Print` does nothing.
+  `Log.Add` does nothing.
 
 There is also a local switch on the client, for a machine where you have dev mode
 but do not want the window. In the client's `config.ini`:
@@ -31,13 +31,14 @@ DisableDebugConsole=1
 ## Printing to it
 
 ```lua
-UI.Print("hello")                              -- default light grey
-UI.Print(Enums.Color.Red, "something broke")   -- coloured
+Log.Add("hello")                               -- default grey
+Log.AddC(Enums.Color.Red, "something broke")   -- coloured
 ```
 
-`UI.Print` takes an optional **colour first, then the text**. The colour is a value
-from `Enums.Color` (below). Off dev mode `UI.Print` is a no-op, so you can leave the
-calls in your scripts - they cost nothing on a live client.
+`Log.Add(text)` prints in the default grey; `Log.AddC(color, text)` takes a colour
+first, from `Enums.Color` (below). The pair mirrors the server's `Log.Add` /
+`Log.AddC`. Off dev mode both are no-ops, so you can leave the calls in your scripts
+- they cost nothing on a live client.
 
 Each line is timestamped. The window scrolls with the wheel or the bars: while you
 sit at the bottom it follows new output, and if you scroll up to read it leaves you
@@ -56,7 +57,7 @@ a colour is taken - not just in the console:
 local Enums = require("Enums")
 
 lbl:setColor(Enums.Color.Gold)         -- a label
-UI.Print(Enums.Color.Cyan, "info")     -- the console
+Log.AddC(Enums.Color.Cyan, "info")     -- the console
 ```
 
 The names are the usual web/X11 set - `Red`, `Lime`, `Cyan`, `Orange`,
