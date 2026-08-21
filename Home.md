@@ -546,17 +546,4 @@ end
 ## Additional Resources
 
 - **Documentation:** Complete API reference in this documentation
-- **Examples:** Practical examples in the Examples directory
 - **Support:** Contact development team for assistance
-
----
-
-## Contributing
-
-When adding new features:
-
-1. Update relevant structure documentation in `Reference/`
-2. Update function documentation in `Reference/`
-3. Add examples showing practical usage
-4. Update this README if adding major features
-5. Keep `Defines/Structs.lua` type hints in sync
