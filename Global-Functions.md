@@ -19,6 +19,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Inventory](#inventory-namespace)
 - [Item](#item-namespace)
 - [Monster](#monster-namespace)
+- [NPC](#npc-namespace)
 - [ItemBag](#itembag-namespace)
 - [Buff](#buff-namespace)
 - [Skill](#skill-namespace)
@@ -2132,6 +2133,48 @@ end
 
 ---
 
+### Inventory.RectCheck
+
+```lua
+Inventory.RectCheck(iPlayerIndex, iX, iY, iWidth, iHeight)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iX` (int): Left column of the rectangle, `0` to `7`
+- `iY` (int): Top row of the rectangle, `0` based
+- `iWidth` (int): Width in cells
+- `iHeight` (int): Height in cells
+
+**Returns:** `int` - The slot number of the top-left cell when the rectangle is
+free, otherwise `255` or `254`
+
+**Description:** Asks whether one exact rectangle of the main inventory grid is
+empty. Unlike `Inventory.HasSpace`, which looks for anywhere an item would fit,
+this checks the place you name, which is what you want when the player picked the
+slot or when you are keeping items in a fixed layout.
+
+The grid is 8 columns wide and `8 + 4 * m_InventoryExpansion` rows tall, counted
+from the top-left of the main inventory, so `iX` and `iY` are grid coordinates and
+not slot numbers. The value that comes back is a slot number, `12 + iY * 8 + iX`,
+which is what `Inventory.InsertAt` and `Inventory.SetSlot` expect.
+
+Two values mean failure and can never be a real slot: `255` when the rectangle
+runs off the right edge or a cell in it is taken, and `254` when it runs past the
+bottom of the inventory the player has unlocked.
+
+**Usage:**
+```lua
+-- Is the 2x2 block at column 0, row 3 free?
+local iPos = Inventory.RectCheck(iPlayerIndex, 0, 3, 2, 2)
+
+if iPos < 254 then
+    Inventory.InsertAt(iPlayerIndex, oItem, iPos)
+end
+```
+
+---
+
 ## Item Namespace
 
 Item information and creation functions.
@@ -2606,6 +2649,72 @@ if attr ~= nil then
     Log.Add(string.format("Kundun HP: %d, Defense: %d", attr.HP, attr.Defense))
     Log.Add(string.format("Name: %s", attr:GetName()))
 end
+```
+
+---
+
+## NPC Namespace
+
+Two raw sends on the NPC talk channel. Both are answers to a player having opened
+an NPC, so they belong inside [onNpcTalk](Callbacks#onnpctalk), and both are
+dropped silently when the player is no longer connected.
+
+### NPC.SendTalkResult
+
+```lua
+NPC.SendTalkResult(iPlayerIndex, iResultType)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iResultType` (int): Which of the client's built-in NPC windows to open
+
+**Returns:** None
+
+**Description:** Sends the same answer the server sends for its own NPCs, which is
+how you reuse a window the client already has for a scripted NPC. `2` is the
+warehouse, and the rest are the numbers the built-in NPC handlers use. A number
+the client does not know simply leaves nothing open.
+
+Sending the window is not the same as filling it: a window with contents needs its
+own send afterwards, the way the warehouse follows this call with its item list.
+
+**Usage:**
+```lua
+function onNpcTalk(oPlayer, oNpc)
+    if oNpc.Class ~= 255 then
+        return 0
+    end
+
+    -- Hand this NPC the warehouse window instead of whatever the client would open
+    NPC.SendTalkResult(oPlayer.Index, 2)
+    return 1
+end
+```
+
+---
+
+### NPC.SendDialog
+
+```lua
+NPC.SendDialog(iPlayerIndex, iNpcClass)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iNpcClass` (int): NPC class whose dialog the client should open
+
+**Returns:** None
+
+**Description:** Opens the client's own dialog window for that NPC class. The
+client fills it from its data files, so the class decides what the player reads
+and it does not have to match the NPC actually standing in front of them - point
+it at a class whose dialog says what you want.
+
+**Usage:**
+```lua
+-- Show the dialog the client keeps for class 235
+NPC.SendDialog(oPlayer.Index, 235)
 ```
 
 ---

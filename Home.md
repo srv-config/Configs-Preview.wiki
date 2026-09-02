@@ -110,7 +110,7 @@ Game Server objects exposed to Lua - these cannot be instantiated, only accessed
 ### Functions
 
 - **[Global Functions](Global-Functions)** - Complete API reference
-  - 85+ functions organized in 20 namespaces
+  - 165+ functions organized in 28 namespaces
   - Server, Player, Item, Inventory, Combat, etc.
 
 - **[Callbacks](Callbacks)** - Event callbacks
@@ -348,13 +348,17 @@ Functions are organized in namespaces for clarity:
 | Namespace | Functions | Description |
 |-----------|-----------|-------------|
 | `Server` | 6 | Server info (code, name, VIP levels) |
-| `Object` | 20 | Object limits, high-performance iterators, and utilities |
-| `Player` | 9 | Player operations (get, recalc, reset) |
+| `Object` | 22 | Object limits, high-performance iterators, and utilities |
+| `Player` | 20 | Player operations (get, recalc, reset) |
+| `CashShop` | 1 | Cash Shop purchases |
+| `Coin` | 6 | Zen, WCoin, Goblin Point and Ruud behind one set of calls |
 | `Combat` | 1 | Combat information |
 | `Stats` | 3 | Character stats management |
 | `Inventory` | 10 | Inventory operations |
-| `Item` | 12 | Item creation and attributes |
-| `ItemBag` | 2 | Item bag system |
+| `Item` | 16 | Item creation and attributes |
+| `Monster` | 1 | Monster attributes |
+| `NPC` | 2 | NPC talk answers and dialogs |
+| `ItemBag` | 3 | Item bag system |
 | `Buff` | 5 | Buff management |
 | `Skill` | 2 | Skill usage |
 | `Viewport` | 2 | Viewport creation/destruction |
@@ -362,11 +366,15 @@ Functions are organized in namespaces for clarity:
 | `Party` | 2 | Party information |
 | `DB` | 2 | Database queries |
 | `Message` | 1 | Send messages to players |
-| `Timer` | 1 | Get current tick count |
+| `Timer` | 20 | Repeating and one-shot timers, see [Timers](Timers) |
 | `ActionTick` | 4 | Cooldown timer management |
-| `Scheduler` | 7 | Event scheduler system |
-| `Utility` | 3 | Random numbers, effects |
+| `Scheduler` | 11 | Event scheduler system |
+| `Utility` | 4 | Random numbers, effects |
 | `Log` | 2 | Server logging |
+| `Lang` | 1 | Localised text from the server language files |
+| `UI` | 1 | Raw send on the Lua UI window channel |
+| `Net` | 1 | Raw send on the general Lua channel |
+| `EventMonsterTracker` | 16 | Event spawns and their bookkeeping, see [Event Monster Tracker](Event-MonsterTracker) |
 
 **See:** [Global-Functions](Global-Functions)
 

@@ -25,18 +25,24 @@ The three draw calls, all on the handle:
 
 ```lua
 renderColor(x, y, w, h, color)
-renderText(text, x, y, w, h [, align [, color [, scale]]])
-renderImage(slot, x, y, w, h [, sx, sy, sw, sh])
+renderText(text, x, y, w, h [, align [, color [, fontSize]]])
+renderImage(slot, x, y, w, h [, sx, sy, sw, sh] [, color [, mode]])
 ```
 
 `renderImage` without the source rectangle draws the whole bitmap; with it, only
-that region.
+that region. The source rectangle is all four values or none, so `color` is read
+correctly whether or not you passed one.
+
+`color` tints the image: it multiplies the texture, so white leaves it exactly as
+it is and the alpha byte fades it. `mode` picks how it is drawn, see
+[Animating a drawing](#animating-a-drawing).
 
 | Argument | Values |
 |----------|--------|
 | `align` | `ALIGN_LEFT` (1), `ALIGN_RIGHT` (2), `ALIGN_CENTER` (4) |
-| `scale` | `FontS` (0.75), `FontM` (1.0), `FontL` (1.25), `FontLB` (1.4), or any number |
+| `fontSize` | screen pixels, or a preset: `FontS` `FontM` `FontL` `FontLB`; omitted or `0` uses the base size, see [Controls](LuaUI-Controls#font-size-is-in-screen-pixels) |
 | `color` | `RGBA(r, g, b, a)`, each component 0-255 |
+| `mode` | `Enums.Image.NORMAL` (0), `Enums.Image.ADD` (1), `Enums.Image.SMOOTH` (2), added together to combine |
 
 Panels expose the same three methods, relative to the panel.
 
@@ -44,8 +50,12 @@ Panels expose the same three methods, relative to the panel.
 coordinates. They only work inside a render callback and are ignored elsewhere -
 reach for them when you need to draw outside any window's box.
 
-`UI.GetTextWidth(text)` measures a string, for centring something by hand or
-sizing a box to its label.
+`UI.GetTextWidth(text [, fontSize])` measures a string, for centring something by
+hand or sizing a box to its label. Pass the size you are going to draw it at, or
+the measurement is taken at the base size and lands somewhere else.
+
+The answer is in canvas units, the same as every `x`, `y`, `w` and `h`, so it can
+be compared with a box width without converting anything.
 
 **Text wider than its box is not truncated - it slides.** The renderer treats the
 overflow as a scrolling label and shows a moving window onto the string, which on a
@@ -267,6 +277,70 @@ end)
 slot - buttons, a panel's scrollbar - is ready at the same moment. Until then those
 controls fall back to their plain colours, which is why a freshly opened window can
 flash flat for one frame.
+
+## Animating a drawing
+
+Render callbacks run every frame, so anything you work out inside one can change
+from frame to frame at no extra cost. What was missing was a clock, and the tint
+to apply it to.
+
+`UI.GetTickCount()` returns milliseconds from a monotonic clock. Only the
+difference between two readings means anything; the absolute number is however
+long the machine has been running. Drive effects off it rather than counting
+frames, or the same animation runs at a different speed on every machine.
+
+```lua
+win:background(function(s, h)
+	-- one full breath every 1.2 seconds
+	local t = UI.GetTickCount() % 1200 / 1200
+	local a = math.floor(90 + 90 * math.sin(t * math.pi * 2))
+
+	h:renderImage(R.slot.icons, 8, 8, 32, 32, 0, 96, 32, 32,
+				  RGBA(255, 255, 255, a), Enums.Image.ADD)
+end)
+```
+
+### The three modes
+
+`Enums.Image.NORMAL` is the default and is what every draw did before these were added:
+straight alpha blending onto what is behind it.
+
+`Enums.Image.ADD` adds the image to what is already on screen instead of covering it, so
+it reads as light rather than as a sticker. This is the difference between a glow
+that looks lit and one that looks like a semi-transparent decal, and it is worth
+reaching for on anything meant to shine: notification halos, highlights, sparks.
+Black is invisible in this mode, so a glow slice wants a black background rather
+than a cut-out one.
+
+`Enums.Image.SMOOTH` draws with linear filtering instead of nearest. Images are normally
+drawn at their own size, where nearest is sharper and correct. The moment you
+animate the size, nearest shows the pixels stepping; ask for `Enums.Image.SMOOTH` there.
+The filter belongs to the texture rather than to the draw, so the mode is applied
+on each call and the same atlas can be drawn sharp in one place and smooth in
+another.
+
+Combine them by adding: `Enums.Image.ADD + Enums.Image.SMOOTH`.
+
+The three values are grouped in `Enums.lua`, so `local Enums = require("Enums")`
+is all a script needs. They also exist as the bare globals `IMG_NORMAL`, `IMG_ADD`
+and `IMG_SMOOTH`, which keep working; the grouped names are the ones to reach for.
+Both spellings are the same numbers.
+
+### What this covers
+
+A tint, a clock and a per-frame callback are enough for the usual interface
+effects, all of them written in Lua with nothing added on the client side:
+pulsing glows, fades in and out, flashing notification icons, button highlights,
+attention indicators, animated overlays, and scale or pulse animation by feeding
+the same value into `w` and `h`.
+
+Scrolling a texture needs no new call at all: animate `sx` or `sy` and the source
+rectangle walks across the atlas.
+
+Two things to keep in mind. Build the colour with `RGBA` on the spot rather than
+keeping a table of animation state around, since this runs every frame and the
+garbage adds up. And an effect that never rests is an effect players stop seeing:
+pulse what has just changed, not everything at once.
 
 ## Static images
 

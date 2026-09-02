@@ -38,18 +38,28 @@ Everything lives under `Data\Custom\Scripts`.
 | File | What it is |
 |------|------------|
 | `UI\UI.lua` | The window library. `ui.Window{...}`, layout columns and rows, and the helpers every window script uses. You call it, you do not edit it. |
-| `UI\Registry.lua` | The one place window ids and texture slots are named. Every script reads the same table. |
+| `UI\Registry.lua` | The one place window ids and texture slots are named. Every script reads the same table, and taking an id from it is what stops two scripts picking the same number. |
 | `UI\Protocol.lua` | Your wire contract: per system, its actions, result codes and limits. Mirrored on the server. |
 | `UI\Enums.lua` | Named client values, grouped `Enums.Group.VALUE` the way the server's `Defines\Enums.lua` is. |
 | `UI\Net.lua` | Routes incoming window packets to the handler that registered for them, and builds outgoing ones. |
 | `UI\Windows\*.lua` | One file per window. This is where you work. |
-| `UI\Windows\UIPlacement.lua` | A ruler for laying windows out - see below. |
+| `UI\Windows\Demo\` | The example windows that ship with the update, including the placement ruler below. Off with one flag, see [Turning the examples off](#turning-the-examples-off). |
+| `UI\Windows\DemoWindows.lua` | The one file that pulls that folder in. Delete it and none of it loads. |
 | `SimpleXml.lua` | Small XML reader, for windows that load a catalogue from a file. |
+
+**Take window ids from `Registry.lua`, not from your head.** Reading a new name
+out of that table mints the next free number, so two scripts can never land on the
+same one. A number written straight into a script sits outside that count, and if
+it collides the second window is never created: the call hands back the first
+script's window, so your controls quietly appear on someone else's panel. In dev
+mode the [debug console](LuaUI-Console) says so; in a live client the only symptom
+is a layout that makes no sense.
 
 ### The placement helper
 
-`UIPlacement.lua` is a small HUD panel that answers the question you have while
-writing a window: *what number do I type here?* Press **F11** and it reports, live:
+`UI\Windows\Demo\UIPlacement.lua` is a small HUD panel that answers the
+question you have while writing a window: *what number do I type here?* Press
+**F11** and it reports, live:
 
 | It shows | Use it for |
 |----------|------------|
@@ -86,6 +96,51 @@ it removes the window.
 Encrypted `.usc` files are always loaded. Plain `.lua` files are loaded **only** in
 dev mode (see [Lua UI](LuaUI-Home)). If a script of yours silently does nothing on
 a live server, that setting is the first thing to check.
+
+### Turning the examples off
+
+The scan reads `UI\Windows\` itself and does not go into subfolders, so
+anything in a subfolder is off unless something asks for it. That is how the
+windows shipped as examples are kept out of the way:
+
+```
+UI\Windows\DemoWindows.lua     loaded by the scan, and asks for the rest
+UI\Windows\Demo\              CoinExchange, Demo, FxShowcase, UIPlacement, ...
+```
+
+One flag in `Registry.lua` decides:
+
+```lua
+R.LOAD_DEMO = 1   -- 0 runs the client without any of them
+```
+
+Deleting `DemoWindows.lua` does the same thing, and is the option to reach for
+when you would rather not re-encrypt `Registry.usc` to flip a number.
+
+Your own windows go in `UI\Windows\` as usual and are unaffected by the flag.
+The same trick works for anything of yours you want loaded conditionally: put it
+in a subfolder and `require("UI.Windows.<Folder>.<Name>")` it from a file the scan
+does read.
+
+### Outside dev mode the client deletes plain `.lua`
+
+With dev mode off, the client removes every `.lua` under its script folder at
+start-up, subfolders included, before any script runs. Nothing there was ever
+going to load: a live client takes `.usc` for windows and `.lsc` for core
+scripts, and `require` has no plain path. A `.lua` sitting in a live
+client is readable source and nothing else.
+
+It is deleted whether or not an encrypted twin sits next to it. The rule is the
+extension, not what else is in the folder.
+
+Two things follow:
+
+- **Never keep your only copy inside the client.** Work in a folder of your own
+  and encrypt a copy into the client - see [Encrypting scripts](LuaUI-Encrypt).
+- **Shipping a `.lua` by accident costs you nothing.** It is gone on the first
+  launch instead of sitting in the install for players to read.
+
+In dev mode nothing is deleted.
 
 ### Reloading while you work
 

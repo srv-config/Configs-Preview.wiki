@@ -252,6 +252,41 @@ end
 | `TradeMoney` | int | Amount of Zen placed in the current trade window |
 | `TradeOk` | int | Trade confirmation state (1 = player pressed OK) |
 
+
+## Castle Siege
+
+Set by the event itself while it runs, and cleared when a player's registration is
+dropped. All of them are writable, so treat them as event state rather than as
+settings: writing one does not tell the siege anything, it only changes what the
+next check sees.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `CsJoinSide` | byte | Which side the player fights for, taken from the registered guild's siege id. `0` when not taking part; the server compares two objects' values to tell friend from foe, and copies it onto anything they summon |
+| `CsGuildInvolved` | bool | The player's guild is one of those registered for this siege. Required before they can take the crown |
+| `AccumulatedCrownAccessTime` | int | Milliseconds already banked standing at the crown, carried across interruptions. The server adds the current stretch to it and acts at 60000 |
+| `LifeStoneCount` | byte | Life stones this player currently has placed. Reset to `0` when their registration is dropped |
+
+These sit on the siege structures rather than on players - gates, levers and the
+NPCs the event spawns:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `CsNpcType` | byte | `0` on anything that is not part of the siege. Non-zero marks a siege structure, and the value tells the kinds apart: `1` for the ones spawned from the base list, `2` and `3` for the two sides |
+| `CsGateOpen` | byte | `1` while a gate stands open. The lever writes it |
+| `CsGateLeverLinkIndex` | int | Object index of the other half of a gate-and-lever pair, written on both. `-1` when nothing is linked |
+| `CsNpcDfLevel` | byte | Defence level of the structure, from its entry in the siege NPC data and its upgrades |
+| `CsNpcRgLevel` | byte | Regeneration level, from the same place |
+
+## Life stones and damage counters
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `CreationState` | byte | How far a life stone has grown, `0` to `5`. Worked out as `CreatedActivationTime / 12` and capped; `5` means finished, and only then does the stone count. The client is told whenever it changes |
+| `CreatedActivationTime` | int | The timer `CreationState` is derived from; twelve of its units make one step |
+| `AccumulatedDamage` | int | Running damage total on this object, used where an effect has to fire after enough hits rather than on each one. The code that owns it resets it past its own threshold, so do not expect it to keep growing |
+
+
 ### Action Tick Counters
 
 | Field | Type | Description |

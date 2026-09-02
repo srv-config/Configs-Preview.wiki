@@ -16,6 +16,11 @@ Encrypt a *copy* and keep the plain `.lua` as your working source. If you lose i
 the script is gone - you would be rewriting it from scratch. Treat the `.usc` as a
 build output, never as your only copy.
 
+This matters more than it sounds: a live client **deletes** every `.lua` it finds
+in its script folder on start-up (see [File map](LuaUI-Files)). Copy your working
+folder into a client that has dev mode off and the sources are gone. Keep them
+somewhere the client never looks.
+
 ## The key
 
 `.usc` files are packed with a 32-character key, and it must be the **same** key the

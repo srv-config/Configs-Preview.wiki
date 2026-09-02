@@ -35,7 +35,23 @@ end
 lbl.text = T(16, "Zen")   -- localised, English when the file has no entry 16
 ```
 
-Use `Lang.GetText` for text a player reads and that you want to keep in the language
+### The same thing, already written
+
+`ui.LangText(section, id, fallback)` is that guard packaged, so you rarely need to
+write it out. It names the section by its **XML node name** rather than through
+`Lang.TYPE`, which means it also copes with the section being absent altogether:
+
+```lua
+local ui = require("UI")
+
+lbl.text = ui.LangText("ItemBank", 16, "Zen")
+```
+
+It returns the fallback when the section is missing, when the id is missing, and
+when the placeholder comes back. Reach for `Lang.GetText` directly only when you
+want the placeholder to show, which is useful while filling the file in.
+
+Use either for text a player reads and that you want to keep in the language
 file. A fixed in-script string is fine for anything else - debug labels, internal names.
 
 ## Adding your own section
@@ -89,3 +105,26 @@ runs - with no script change and no DLL rebuild.
 - [Controls](LuaUI-Controls) - the `UI.*` globals and where `Lang.GetText` fits
 - [File map](LuaUI-Files) - client file layout, `.usc` vs `.lua`
 - [Lua UI](LuaUI-Home) - dev mode and getting started
+
+## The UrlConfirm section
+
+The link confirmation that `ui.ConfirmUrl` and a button's `url` option put on
+screen reads its wording from a section of its own, so it can be translated
+without touching any script:
+
+```xml
+<UrlConfirm>
+	<Msg ID="0" Text="Leaving the game" />
+	<Msg ID="1" Text="This link opens in your web browser:" />
+	<Msg ID="2" Text="Continue" />
+	<Msg ID="3" Text="Cancel" />
+</UrlConfirm>
+```
+
+The address itself is not part of the prompt. It is drawn on its own line below
+it, so it stays readable however long it is, and so the player cannot miss where
+the button is about to take them.
+
+Every id has an English fallback compiled in, so a client whose file has no such
+section still shows a complete box. Reach any section the same way from your own
+scripts with `ui.LangText(section, id, fallback)`.

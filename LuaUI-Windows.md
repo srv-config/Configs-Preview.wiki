@@ -102,7 +102,7 @@ margins applied. `ui.Window` calls it for you when you pass `anchor`.
 |---------------|------|
 | `x` `y` `w` `h` `height`, margins, padding, spacing | canvas units - pixels on the fixed 640x480 canvas |
 | Source rectangles `{ sx, sy, sw, sh }` | pixels in the bitmap |
-| `scale` on text | multiplier; `1.0` is the natural font size |
+| `fontSize` on text | screen pixels, not canvas units - boxes scale with the window, letters keep their size |
 | Colour components in `RGBA(r, g, b, a)` | 0-255 each, `a` 0 = invisible |
 | `maxLen` `minLen` | characters |
 | `maxBytes` `minBytes` | bytes in the client's codepage |
@@ -144,10 +144,14 @@ should scroll, not the window.
 | `titleY` | number, canvas units | `7`, or centred in `header` | title baseline |
 | `header` | number, canvas units | none | reserved top strip, with a separator drawn under it |
 | `contentTop` | number, canvas units | `header`, else `28` | where scrollable content begins |
-| `drag` | `{ x, y, w, h }` | none | grab area; omit and the window cannot be dragged |
+| `drag` | `{ x, y, w, h }` or `true` | none | grab area; `true` makes the whole header one; omit and the window cannot be dragged |
 | `skin` | table, see [Designing a window](LuaUI-Design) | none | frame bitmap |
 | `mode` | `"window"`, `"hud"` | `"window"` | render tier and open behaviour |
 | `clickThrough` | `true` / `false` | `false` | let clicks reach the world underneath |
+| `autoOpen` | `true` / `false` | `false` | show the window when the player enters the world |
+| `priority` | number | `0` | ordering when several windows open together; higher ends up on top |
+| `dim` | number, 0 to 100 | `0` | blacks out the whole screen behind this window, as a percentage |
+| `dimClickThrough` | `true` / `false` | `false` | whether clicks that miss the window pass through the dim |
 | `scroll` | `true` / `false` | `false` | content taller than the window scrolls |
 | `scrollbar` | `true` / `false` | `false` | give that scroll an interactive bar |
 | `scrollbarWidth` | number, canvas units | `12` | bar width |
@@ -171,6 +175,64 @@ local win = ui.Window(R.win.exchange, ui.CENTER, 260, 160, "Coin Exchange")
 local win = ui.Window(R.win.exchange, 120, 80, 260, 160, "Coin Exchange")
 ```
 
+## Dimming the screen behind a window
+
+`dim` paints the whole screen black behind one window, as a percentage: `0` is off,
+`100` is solid. It is drawn immediately before that window, so it covers the world
+and every window below, and nothing above it.
+
+```lua
+ui.Window{ id = ..., dim = 45 }
+win:setDim(45)
+```
+
+By default the dim also **eats clicks that miss the window**, which is usually what
+you want for a dialog. `dimClickThrough = true` lets them past, so you get the
+darkening without blocking anything.
+
+Dimming is not the same as being modal. It changes what the player sees and, unless
+you opt out, swallows stray clicks, but it does not stop another window from being
+raised over yours. For a real dialog, pair it with `setModal`.
+
+The two do not stack, they override: **a modal window blocks the mouse before the**
+**dim is ever consulted**, so `dimClickThrough` has no effect while `setModal(true)`
+is in force. Pick one. `ui.ConfirmUrl` does exactly that, going modal only when the
+caller has not asked for click-through.
+
+Dropping modality has a price worth stating: **a window that is not modal can be**
+**buried**. Click the window underneath and it is raised over your dialog, because
+nothing holds the dialog on top any more. That is the deal `dimClickThrough` makes,
+so keep it for panels the player may ignore, not for a question you need answered.
+
+A dialog is a window like any other, so it takes `drag` too. Give it the strip its
+title sits in and the player can move it out of the way:
+
+```lua
+ui.Window{ id = ..., w = 360, height = 148, dim = 45, drag = { 0, 0, 360, 26 } }
+```
+
+`drag = true` would work as well, but it assumes a 28 unit header, so pass the
+rectangle when your own title bar is a different height. `ui.ConfirmUrl` does this:
+its box is draggable by the red strip, modal or not.
+
+## Modal windows
+
+`win:setModal(true)` makes a window the only one the mouse reaches: every other
+window, including the game's own, stops reacting, and nothing can be raised above it.
+`setModal(false)` releases it.
+
+```lua
+win:show(true)
+win:setModal(true)
+```
+
+A modal that is hidden or destroyed releases itself, so a script that forgets to call
+`setModal(false)` cannot lock the interface. Release it anyway - relying on that is a
+way to leave the game unclickable for as long as the window lingers.
+
+Mouse movement still reaches the game while a modal is up, so the cursor keeps
+working normally; only presses are swallowed.
+
 ## Two kinds of window
 
 `mode` decides which tier the window is drawn in, and that changes more than the
@@ -184,7 +246,9 @@ draw order.
 | Typical use | something the player opens | a permanent readout |
 
 A HUD panel usually wants `clickThrough = true` so the world underneath stays
-clickable. Drop that only if the panel has buttons of its own.
+clickable. Drop that only if the panel has buttons of its own, or if you gave it a
+`drag` area: clicks that pass through never reach the grab area, so a click-through
+panel cannot be moved.
 
 ## Showing and hiding
 
@@ -208,6 +272,30 @@ showing; the value travels with the open request and reaches the server handler.
 ```lua
 win:handle().openParam = 2
 win:show(true)
+```
+
+### Opening on login, and stacking order
+
+`autoOpen = true` shows the window once the player is in the world, so a HUD panel
+does not need an `Event.on("ingame")` of its own:
+
+```lua
+local hud = ui.Window{ id = R.win.ticker, mode = "hud", autoOpen = true,
+                       priority = 10, clickThrough = true, ... }
+```
+
+When several windows come up together, `priority` decides what ends up on top: they
+are raised lowest first, so the **highest priority finishes in front**. Windows
+without a priority keep the old behaviour, whatever was shown or clicked last is on
+top.
+
+Priority orders windows within their tier, it does not lift a `"hud"` panel above a
+`"window"`. And because a floating window only appears once the server agrees, a
+refused window is simply skipped. If you open several by hand and want the same
+ordering applied afterwards:
+
+```lua
+ui.RaiseByPriority()
 ```
 
 ## Reacting to the game
@@ -323,6 +411,9 @@ control underneath.
 | `win:titleColor(c)` | change the title colour after creation |
 | `win:show(v)` / `win:isVisible()` | visibility |
 | `win:bringToFront()` | raise above other floating windows |
+| `win:setModal(v)` | while set, this window is the only one the mouse reaches and nothing can be raised over it |
+| `win:centerOn(parent)` | centre on another window, or on the screen when `parent` is omitted; never lands off screen |
+| `win:setDim(percent)` / `win:setDimClickThrough(v)` | the two dim options, after creation |
 | `win:setDragArea(x,y,w,h)` | change the grab area later |
 | `win:fit(pad)` | re-measure a content-driven window now instead of next frame |
 | `win:nextId()` | the next free control id, for `addLabel` and friends |

@@ -57,6 +57,57 @@ Centre alignment centres on the box, but a control is always kept clear of the
 scrollbar, so a wide control in a narrow scrolling panel drifts left rather than
 sliding under the bar.
 
+### Font size is in screen pixels
+
+Every option that sets a text size takes it in **screen pixels**. Leaving it out,
+or passing `0`, uses the client's base size, which the server owner sets in
+`config.ini` under `[InstallFont] Size` and which is `12` unless they changed it.
+
+Sizes are not canvas units. A box scales with the window, letters do not, so a
+label at `fontSize = 16` is sixteen pixels tall at every resolution.
+
+Each size is rasterised from the outline separately, so it is a real font at that
+size rather than a stretched bitmap, and it costs nothing per frame once drawn.
+Anything below 6 or above 128 pixels is clamped.
+
+Four presets are defined for you as globals, worked out from the base size so a
+script built on them keeps its proportions when the server owner changes it:
+
+| Preset | Size | At the default base of 12 |
+|--------|------|---------------------------|
+| `FontS` | 75% of the base | 9 |
+| `FontM` | the base size | 12 |
+| `FontL` | 125% of the base | 15 |
+| `FontLB` | 140% of the base | 17 |
+
+### Going below the base size
+
+Letters are drawn on whole pixels, so the rasteriser rounds the font's design
+onto the pixel grid. That rounding is a fraction of a pixel whatever the size,
+which means it costs proportionally more the smaller the text is. Above the base
+size you will not notice it. Below it, a single rounding can swallow a whole row
+of a lowercase letter while its width stays where it was, and the result reads as
+flattened rather than simply small.
+
+Which sizes this happens at depends entirely on the font, because it depends on
+where that font's x-height falls between two pixels. Batang is a clear example:
+at 12 pixels its lowercase body is 7 by 6 pixels, at 11 it is 7 by 5, the same
+width and one row shorter. Many CJK families ship hand-drawn bitmaps for exactly
+these small sizes because their outlines do not survive there. The client does
+not use those bitmaps: they cannot be scaled or emboldened, so they would sit
+oddly next to the rest of the interface.
+
+What to do about it:
+
+- Keep body text at the base size and make things stand out by going **up**,
+  not down. The game's own interface does not go below its base size either.
+- Treat `FontS` as the exception rather than a default. It is the one preset that
+  lands below the base size, so it inherits this whole problem.
+- If a smaller size really is the right call, look at it before you ship it.
+  Drawing the same string at a ladder of sizes, one under the other, shows in
+  seconds where a given font stops holding its shape. The answer differs per
+  font, so it is worth checking against the one your server actually ships.
+
 ## Label
 
 ```lua
@@ -64,7 +115,7 @@ local lbl = col:Label("Coins: 0", {
 	w = 200, h = 16,
 	align = ALIGN_CENTER,
 	color = RGBA(220, 220, 220, 255),
-	scale = 0.9,
+	fontSize = 11,
 	bold  = true,
 	slide = false,
 })
@@ -76,7 +127,7 @@ local lbl = col:Label("Coins: 0", {
 | `h` | number, canvas units | `16` | box height |
 | `align` | `ALIGN_LEFT`, `ALIGN_RIGHT`, `ALIGN_CENTER` | `ALIGN_CENTER` | where the text sits in the box |
 | `color` | `RGBA(r, g, b, a)`, each 0-255 | `RGBA(255, 255, 255, 255)` | text colour |
-| `scale` | number, multiplier | `1.0` | font size; `FontS` (0.75) `FontM` (1.0) `FontL` (1.25) `FontLB` (1.4) are presets |
+| `fontSize` | number, screen pixels | the base size | height of the letters, see [Font size](#font-size-is-in-screen-pixels) |
 | `bold` | `true` / `false` | `false` | bold face |
 | `slide` | `true` / `false` | `true` | slide overflowing text sideways on hover |
 
@@ -88,7 +139,8 @@ local lbl = col:Label("Coins: 0", {
 | `.x` `.y` `.width` `.height` | number, canvas units | read/write | its box |
 | `.slide` `.bold` | boolean | read/write | the `slide` and `bold` options |
 | `.color` | `RGBA(r, g, b, a)` | write | text colour; assigning works, reading gives `nil` |
-| `:setColor(c)` `:setScale(n)` `:setAlign(a)` `:setSlide(b)` | call | - | setter form of the matching options |
+| `.fontSize` | number, screen pixels | read/write | the `fontSize` option; `0` means the base size |
+| `:setColor(c)` `:setFontSize(n)` `:setAlign(a)` `:setSlide(b)` | call | - | setter form of the matching options |
 
 **`slide`.** Hovering a label whose text overflows its box slides the text sideways
 so the rest can be read. The overflow test is conservative and fires on text that
@@ -138,7 +190,18 @@ local btn = col:Button("Convert", {
 | `w` | number, canvas units | `120` | button width |
 | `h` | number, canvas units | `26` | button height |
 | `color` | `RGBA(r, g, b, a)`, each 0-255 | `RGBA(255, 255, 255, 255)` | label colour |
-| `scale` | number, multiplier | `1.0` | label font size |
+| `fontSize` | number, screen pixels | the base size | label font size, see [Font size](#font-size-is-in-screen-pixels) |
+| `faceColor` | `RGBA(r, g, b, a)` | the built-in blue | face colour for a button with no artwork; hover and press are derived from it |
+
+**`faceColor` fills the whole button**, not the text behind it: the caption is
+centred in the box you gave with `w` and `h`, and there is no padding to set. Give
+the button room, because a caption wider than its box spills over the edges rather
+than wrapping or scrolling the way a label does. A button with `setImage` artwork
+ignores the colour entirely.
+
+| `url` | string | none | opens a web page after asking the player, see [Links out of the game](#links-out-of-the-game) |
+| `urlPrompt` | string | the wording from `CustomText` | the sentence shown above the address |
+| `urlParent` | window | none | centre the confirmation on that window instead of on the screen |
 | `onClick` | function | none | called when the button is pressed |
 
 | Property | Type | Access | What it is |
@@ -150,7 +213,8 @@ local btn = col:Button("Convert", {
 | `.state` | integer, one of `ui.STATE` | read | see below |
 | `.visible` | boolean | read/write | whether it is drawn at all |
 | `.x` `.y` `.width` `.height` | number, canvas units | read/write | its box |
-| `:setText(text, color, scale)` | call | - | the label and its colour and size |
+| `.faceColor` | `RGBA(r, g, b, a)` | write | face colour, after creation |
+| `:setText(text, color, fontSize)` | call | - | the label and its colour and size |
 | `:setImage(state, slot, sx, sy, sw, sh)` | call | - | artwork for one state, see [Designing a window](LuaUI-Design) |
 
 States are named in `ui.STATE` - use those rather than the bare numbers, both when
@@ -189,7 +253,56 @@ a state you set.
 local input = col:TextInput{ w = 180, h = 20, numeric = true, maxValue = 100000 }
 ```
 
+`.fontSize` sets the size of both the text and the placeholder, in screen pixels;
+the caret follows it. See [Font size](#font-size-is-in-screen-pixels).
+
 Length rules, character filters, IME and encoding: [Text input](LuaUI-TextInput).
+
+## Links out of the game
+
+A button with a `url` asks before it sends the player anywhere. Clicking it opens a
+confirmation in the middle of the screen showing the address in full, with Continue
+and Cancel.
+
+```lua
+col:Button("Our website", {
+	url = "https://www.igcn.mu/",
+	urlParent = win,          -- centre it on this window instead of the screen
+})
+```
+
+`onClick` still runs if you set both; the confirmation comes up afterwards.
+
+**Only `http://` and `https://` are ever opened.** Anything else is refused, because
+the shell would happily start a program for other schemes. The check happens when the
+page is opened, so a button with a rejected address shows the confirmation and then
+does nothing.
+
+The same box is available on its own, which is what the button uses:
+
+```lua
+ui.ConfirmUrl("https://www.igcn.mu/", {
+	title = "Leaving the game",
+	prompt = "This link opens in your web browser:",
+	yes = "Continue", no = "Cancel",
+	parent = win,             -- omit to centre on the screen
+	dim = 45,                 -- how dark the rest of the screen goes
+	dimClickThrough = false,
+})
+```
+
+Leave the wording out and it comes from `CustomText.xml`, section `UrlConfirm`, ids
+0 to 3 - title, prompt, confirm button, cancel button. The English text is built in as
+a fallback, so a client without that section still shows a sensible box. See
+[Custom text](LuaUI-CustomText).
+
+The window is modal while it is up, so nothing underneath reacts until the player
+answers, and it can be dragged by its title bar. Passing `dimClickThrough = true`
+drops the modality, which also means the box can be buried by clicking the window
+underneath - see [Windows](LuaUI-Windows#modal-windows).
+
+A long address does not overflow the box: the line it sits on scrolls sideways while
+the cursor is over it, the same behaviour any label has by default.
 
 ## Image
 
@@ -305,14 +418,82 @@ local lbl = w:getLabel(3)
 | `UI.Center(w, h)` | two values - the x, y that centre a box of that size |
 | `UI.Scale()` | the player's UI scale factor |
 | `UI.ScreenWidth()` / `UI.ScreenHeight()` | the canvas size coordinates are expressed in |
-| `UI.GetTextWidth(text)` | measured width of a string |
+| `UI.GetTextWidth(text [, fontSize])` | width of a string in canvas units, so it compares directly with a box; pass the same size you will draw it at |
+| `UI.OpenUrl(url)` | opens a page in the player's browser; refuses anything that is not `http` or `https`, and returns whether it went |
+| `ui.ConfirmUrl(url, opts)` | the confirmation box above |
+| `ui.LangText(section, id, fallback)` | a string from `CustomText.xml` by section name, or the fallback when it is not there |
 | `UI.ToCodePage(s)` / `UI.FromCodePage(s)` / `UI.CodePage()` | encoding, see [Text input](LuaUI-TextInput) |
 | `UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` | screen-space draws, inside a render callback only |
+| `UI.GetTickCount()` | milliseconds from a monotonic clock, for animation, see [Animating a drawing](LuaUI-Design#animating-a-drawing) |
+| `UI.WindowIds()` | the ids of every live window, whether or not a script registered them |
+| `UI.ShowPanel(panel [, show])` / `UI.TogglePanel(panel)` | the game's own panels, see [Opening the game's panels](#opening-the-games-panels) |
 | `Log.Add(text)` / `Log.AddC(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (`AddC` colour from `Enums.Color`) |
 | `Lang.GetText(type, id)` / `Lang.TYPE.*` | localised text from `CustomText.bmd`, see [Localised text](#localised-text) |
 
 `ui.Window` covers everything `UI.NewWindow` does and adds layout, skinning and
 placement, so reach for the raw call only when you have a reason to.
+
+## Opening the game's panels
+
+The command panel and the windows it opens - the ranking board, add stats, the item
+bank, daily rewards - can be opened from a script, so a menu of your own can sit
+beside the built-in buttons or replace them.
+
+**Every panel on this page belongs to the paid plugin.** They are not part of the
+base client, and a server running without the plugin has none of them, so none of
+these calls will open anything there.
+
+```lua
+UI.ShowPanel(UI.PANEL.RANKING)          -- open
+UI.ShowPanel(UI.PANEL.RANKING, false)   -- close
+UI.TogglePanel(UI.PANEL.RANKING)        -- open if shut, shut if open
+```
+
+`ShowPanel` sets the state you name, the same way `win:show` does for a window of
+your own. `TogglePanel` flips it, which is what the command panel's own buttons do:
+wire a menu button to that one and it behaves like the built-in, second press
+included.
+
+Reach for `ShowPanel` when the panel has to end up in a known state whatever it was
+before - opening the item bank at the end of an NPC dialog, say. `TogglePanel`
+there would close it for a player who already had it open.
+
+| Panel | Opens | Needs |
+|-------|-------|-------|
+| `UI.PANEL.COMMAND` | the command panel itself | the plugin, command panel enabled |
+| `UI.PANEL.RANKING` | ranking board | the above, plus the ranking panel enabled |
+| `UI.PANEL.ADD_STATS` | add stats | the above, plus add stats enabled |
+| `UI.PANEL.ITEM_BANK` | item bank | the above, plus the item bank enabled |
+| `UI.PANEL.DAILY_REWARD` | daily rewards | the above, plus daily rewards enabled |
+
+Opening a panel this way is the same as clicking its button in the command panel:
+the panel is shown and raised, and it holds whatever the server has already sent
+it. No extra request goes out.
+
+A panel that is already in the state you ask for is left untouched. Showing an
+open panel does not raise it, so a button wired to `UI.ShowPanel` can be pressed
+twice without the window jumping.
+
+### Panels this server does not have
+
+Two things have to be true before a panel can open: the server runs the plugin, and
+its interface configuration switches that particular panel on. The command panel
+gates the rest, so turning it off takes all four with it.
+
+Where either is missing, **the call does nothing and reports nothing**. There is no
+window to open, and no way for a script to tell that apart from a panel that simply
+stayed shut - which is deliberate, since the answer would say what this server is
+licensed for.
+
+Write your menu so that costs you nothing. A button that opens a panel this server
+does not have is a button that does nothing when pressed, which is a layout
+decision rather than an error to handle:
+
+```lua
+col:Button("Item Bank", {
+	onClick = function() UI.ShowPanel(UI.PANEL.ITEM_BANK) end,
+})
+```
 
 ## Localised text
 

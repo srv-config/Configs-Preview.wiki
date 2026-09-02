@@ -359,7 +359,7 @@ Anything that creates or deletes **items** has one more obligation:
 
 ## The client half
 
-`Data\Custom\Scripts\UI\Windows\CoinExchange.lua`:
+`Data\Custom\Scripts\UI\Windows\Demo\CoinExchange.lua`:
 
 ```lua
 local ui  = require("UI")
