@@ -35,4 +35,25 @@
 
 ---
 
-*Version 1.13 | 2026-08-27*
+### 🗺️ [Custom Maps & Monsters](CustomGame-Home)
+
+**Maps**
+- [Adding a map](CustomMaps-Adding)
+- [Map scripts](CustomMaps-Scripts)
+- [Object effects and animations](CustomMaps-ObjectTables)
+- [Fading roofs](CustomMaps-Roofs)
+- [Distance fog](CustomGame-Fog)
+
+**Monsters**
+- [Adding a monster](CustomMonsters-Adding)
+- [Monster scripts](CustomMonsters-Scripts)
+- [Monster skills](CustomMonsters-Skills)
+- [Render flags](CustomMonsters-RenderFlags)
+
+**Shared**
+- [Objects and the sandbox](CustomGame-Objects)
+- [Encrypting files](CustomGame-Encrypt)
+
+---
+
+*Version 1.14 | 2026-09-09*

@@ -49,6 +49,7 @@ not copy helper code between the two halves unchanged.
 |--------|--------|
 | everything on this page - callbacks, the function reference, server scripts | **LuaAPI** |
 | [Lua UI](LuaUI-Home) - client windows and controls | **LuaUI Ext**, on top of LuaAPI |
+| [Custom Maps & Monsters](CustomGame-Home) - new worlds, own models, map and monster scripts | **Custom Map / Monster / NPC** |
 
 **LuaUI Ext does not run on its own.** It extends LuaAPI rather than replacing it,
 so LuaUI Ext without LuaAPI leaves you with no Lua at all.
@@ -78,6 +79,9 @@ scripts run [LuaJIT (Lua 5.1)](https://luajit.org/); its
 | inspect a monster, or track spawns and deaths | [Monster Structure](Monster-Structure), [Monster Tracker](Event-MonsterTracker) |
 | run something on a delay or a fixed schedule | [Timers](Timers), [Scheduler](Scheduler) |
 | build an in-game window, client and server | [Lua UI](LuaUI-Home) |
+| add a world the client never shipped with | [Adding a map](CustomMaps-Adding) |
+| put your own model on a monster | [Adding a monster](CustomMonsters-Adding) |
+| fade the horizon instead of ending in black | [Distance fog](CustomGame-Fog) |
 
 **See it working.** [Common Tasks](#common-tasks) below has copy-paste snippets;
 [Learning Path](#learning-path) is a longer guided route.
@@ -121,6 +125,26 @@ Game Server objects exposed to Lua - these cannot be instantiated, only accessed
   - Database events (Query results)
   - Map & movement events
   - Shop & trading events
+
+### Custom Maps & Monsters
+
+Worlds above the original map range, monsters drawn from your own models, and a
+sandboxed Lua state of their own for both.
+
+- **[Custom Maps & Monsters](CustomGame-Home)** - what the system is, and how to switch it on
+- **[Adding a map](CustomMaps-Adding)** - world files, registration, music
+- **[Map scripts](CustomMaps-Scripts)** - handlers, order of execution, the Map API
+- **[Object effects and animations](CustomMaps-ObjectTables)** - the per-world tables inside `Lang.mpr`
+- **[Fading roofs](CustomMaps-Roofs)** - opening roofs over the player, from a table or a script
+- **[Distance fog](CustomGame-Fog)** - fog per map, and the sky behind the terrain
+- **[Adding a monster](CustomMonsters-Adding)** - config, models, sounds, glow
+- **[Monster scripts](CustomMonsters-Scripts)** - handlers, render passes, attacks
+- **[Monster skills](CustomMonsters-Skills)** - player skills on monsters, what the client draws and what a script adds
+- **[Render flags](CustomMonsters-RenderFlags)** - the mask the body is drawn with
+- **[Objects and the sandbox](CustomGame-Objects)** - the object API both kinds share
+- **[Encrypting files](CustomGame-Encrypt)** - configs, scripts and terrain packed for a live client
+
+---
 
 ### Lua UI
 

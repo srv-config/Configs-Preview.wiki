@@ -19,6 +19,7 @@ Both methods have **identical performance** (zero overhead). Namespaces are impl
 - [Inventory](#inventory-namespace)
 - [Item](#item-namespace)
 - [Monster](#monster-namespace)
+- [Event](#event-namespace)
 - [NPC](#npc-namespace)
 - [ItemBag](#itembag-namespace)
 - [Buff](#buff-namespace)
@@ -2648,6 +2649,53 @@ local attr = Monster.GetAttr(275) -- Kundun
 if attr ~= nil then
     Log.Add(string.format("Kundun HP: %d, Defense: %d", attr.HP, attr.Defense))
     Log.Add(string.format("Name: %s", attr:GetName()))
+end
+```
+
+---
+
+### Monster.IsGroupRegenLiveBossState
+
+```lua
+Monster.IsGroupRegenLiveBossState(nGroupNumber)
+```
+
+**Parameters:**
+- `nGroupNumber` (int): Monster group number from the regen system
+
+**Returns:** `bool` - `true` while the group's boss is alive
+
+**Description:** Reports whether the boss of a monster regeneration group is currently alive, so a script can gate spawns, gates or messages on it instead of tracking the kill itself.
+
+**Usage:**
+```lua
+if Monster.IsGroupRegenLiveBossState(12) == false then
+    Message.SendAll(1, "The guardian has fallen - the gate is open.")
+end
+```
+
+---
+
+## Event Namespace
+
+Read-only access to the running state of the game's own events.
+
+### Event.GetRemainTime
+
+```lua
+Event.GetRemainTime(iEventType)
+```
+
+**Parameters:**
+- `iEventType` (int): Event type id
+
+**Returns:** `int` - Seconds left in the current stage, or 0 when the event is not running
+
+**Usage:**
+```lua
+local iLeft = Event.GetRemainTime(1)
+if iLeft > 0 then
+    Message.SendAll(1, string.format("Event ends in %d seconds.", iLeft))
 end
 ```
 

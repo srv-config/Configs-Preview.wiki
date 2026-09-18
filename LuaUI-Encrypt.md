@@ -31,17 +31,19 @@ nothing on a live server.
 The tool keeps the key in its own `config.ini`, next to the exe, so you set it once:
 
 ```ini
-[LuaUI]
-LuaUIKey=<your 32-character key>
+[Config]
+LuaUIScriptKey=<your 32-character key>
+ToolDefaultMode=LuaUI
 ```
 
-The **Key** field in the window shows it and writes it back when you change it.
+The **LuaUIScriptKey** field in the window shows it and writes it back when you change
+it, and the tool opens in the mode you used last.
 
 ## Encrypting
 
-1. Tick **Encrypt .lua as user-script (.usc) with custom key**. This is what routes
-   a `.lua` to `.usc` with your key.
-2. Check the **Key** matches your server's `LuaUIScriptKey`.
+1. Pick **Lua UI** at the bottom of the window. This is what routes a `.lua`
+   to `.usc` with your key.
+2. Check the **LuaUIScriptKey** field matches your server's `LuaUIScriptKey`.
 3. Drag your files - or a whole folder - onto the window, or use **Choose file**. A
    folder is walked for every script inside and you get one summary at the end,
    instead of a dialog per file. A single file gives you Open / Copy buttons for the
@@ -63,10 +65,9 @@ Dropping the whole `UI\` folder on the tool does all of these in one pass.
 
 ## Notes
 
-- `.usc` is the *user-script* format - packed with your own key. `.lsc` (Lua) and
-  `.xdc` (XML) are the general encrypted formats, packed with a fixed built-in key.
-  With the tick box **off** a `.lua` becomes `.lsc` and an `.xml` becomes `.xdc`
-  instead; for Lua UI you want the `.usc` route, so keep the box ticked.
+- `.usc` is the *user-script* format, packed with your own key. The tool's other
+  modes make formats other systems read - see [Encrypting files](CustomGame-Encrypt)
+  for custom maps and monsters; for Lua UI you want the **Lua UI** mode.
 - An empty file is reported as "file is empty" rather than a vague failure.
 
 ## See Also

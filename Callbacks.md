@@ -1272,6 +1272,68 @@ end
 
 ---
 
+### onMapMoveRequest
+
+```lua
+function onMapMoveRequest(oPlayer, oWarp)
+```
+
+**Type:** Sync (can prevent the move)
+
+**Called when:** Player asks to move to another map through a warp entry, before the server checks zen, level or VIP requirements
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Player asking to move |
+| `oWarp` | object (WarpData) | The warp entry asked for, or `nil` when the index is not in MoveReq.xml |
+
+**WarpData fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `Index` | int | Warp index, as in MoveReq.xml |
+| `NeedZen` | int | Zen the move costs |
+| `NeedLevel` | int | Minimum level |
+| `MaxLevel` | int | Maximum level |
+| `NeedVipLevel` | int | Minimum VIP level |
+| `GateNumber` | int | Gate the player lands on |
+| `DifficultyOrder` | int | Order in the warp list by difficulty |
+| `AlphabetOrder` | int | Order in the warp list by name |
+| `MonsterClass` | int | Monster class shown beside the entry |
+| `GetName()` | string | Warp name |
+| `GetEngName()` | string | Warp name in English |
+
+**Return value:**
+
+| Return | Effect |
+|--------|--------|
+| `1` | Block the move - the server stops processing the request and sends nothing back |
+| `0` or `nil` | Allow the move - the server continues with its own checks |
+
+**Notes:**
+- Blocking sends no message of its own. Tell the player why with `Message.Send` before returning `1`, or they see the warp simply do nothing.
+- `oWarp` is nil for an index MoveReq.xml does not carry, which a crafted packet can ask for. Check it before reading a field.
+- The fields are the entry as configured, not what the player can afford. The server checks zen, level and VIP after this callback.
+
+**Usage:**
+```lua
+function onMapMoveRequest(oPlayer, oWarp)
+    if oPlayer == nil or oWarp == nil then return 0 end
+
+    -- Close the paid warps for the first hour of an event
+    if oWarp.NeedZen > 0 and Event.GetRemainTime(1) > 0 then
+        Message.Send(0, oPlayer.Index, 1, string.format("%s is closed during the event.", oWarp:GetName()))
+        return 1
+    end
+
+    return 0
+end
+```
+
+---
+
 ## Combat & Death
 
 ### onCheckUserTarget
@@ -1613,6 +1675,55 @@ function onUseNormalSkill(oPlayer, oTarget, iSkill)
         Log.Add(string.format("%s used skill %d on %s", oPlayer.Name, iSkill, oTarget.Name))
     end
     return 0 -- allow
+end
+```
+
+---
+
+### onShieldEffectSend
+
+```lua
+function onShieldEffectSend(oPlayer, oTarget, iAttackDamage, iReduceLife, iReduceShield, bReduceShieldGage)
+```
+
+**Type:** Sync (can take the effect over)
+
+**Called when:** Shield (SD) damage has been worked out and the server is about to decide whether to show the shield-break effect
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `oPlayer` | object (stObject) | Attacker |
+| `oTarget` | object (stObject) | Defender whose shield is taking the hit |
+| `iAttackDamage` | int64 | Damage of the hit before the shield split |
+| `iReduceLife` | int64 | Part of it going to HP |
+| `iReduceShield` | int64 | Part of it going to SD |
+| `bReduceShieldGage` | bool | Whether the hit reduces the shield gauge |
+
+**Return value:**
+
+| Return | Effect |
+|--------|--------|
+| `1` | Take the effect over - the server sends effect 17 to the defender and skips its own decision |
+| `0` or `nil` | Leave it to the server, which shows the effect only past its own damage threshold |
+
+**Notes:**
+- Reached from normal attacks, Dark Spirit and Muun attacks alike, so one handler covers all three.
+- Returning `1` does not change the damage. It only decides who shows the effect.
+- On Chaos Castle maps the server sends nothing even on `1`, the same as it does for its own effect.
+
+**Usage:**
+```lua
+function onShieldEffectSend(oPlayer, oTarget, iAttackDamage, iReduceLife, iReduceShield, bReduceShieldGage)
+    if oTarget == nil then return 0 end
+
+    -- Show the break effect on every hit that touches SD, not just the heavy ones
+    if iReduceShield > 0 then
+        return 1
+    end
+
+    return 0
 end
 ```
 
