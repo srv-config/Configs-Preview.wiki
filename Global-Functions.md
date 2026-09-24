@@ -2707,6 +2707,11 @@ Two raw sends on the NPC talk channel. Both are answers to a player having opene
 an NPC, so they belong inside [onNpcTalk](Callbacks#onnpctalk), and both are
 dropped silently when the player is no longer connected.
 
+Both send a packet and nothing else - no interface state, no target NPC, nothing
+loaded on the server. For the game's own NPC windows use `NpcType` in
+`MonsterList.xml` or a `ShopList.xml` row, and return `0` from `onNpcTalk` - see
+[A talking NPC](CustomMonsters-Adding#a-talking-npc).
+
 ### NPC.SendTalkResult
 
 ```lua
@@ -2719,25 +2724,20 @@ NPC.SendTalkResult(iPlayerIndex, iResultType)
 
 **Returns:** None
 
-**Description:** Sends the same answer the server sends for its own NPCs, which is
-how you reuse a window the client already has for a scripted NPC. `2` is the
-warehouse, and the rest are the numbers the built-in NPC handlers use. A number
-the client does not know simply leaves nothing open.
+**Description:** Sends the answer the server sends for its own NPCs, and the client
+opens the window that number names - `2` is the warehouse, and the rest are the
+numbers the built-in NPC handlers use.
 
-Sending the window is not the same as filling it: a window with contents needs its
-own send afterwards, the way the warehouse follows this call with its item list.
+The window has no server behind it. A warehouse opened this way holds no items and
+every move into it is refused - setting the interface state by hand (`SetIfState`)
+does not help, since the server also checks that the warehouse was really loaded. Use
+it only for a window that needs nothing from the server.
 
-**Usage:**
-```lua
-function onNpcTalk(oPlayer, oNpc)
-    if oNpc.Class ~= 255 then
-        return 0
-    end
-
-    -- Hand this NPC the warehouse window instead of whatever the client would open
-    NPC.SendTalkResult(oPlayer.Index, 2)
-    return 1
-end
+**Usage:** not for the game's own windows - a warehouse NPC is one `MonsterList.xml`
+line plus its spot in `MonsterSpawn.xml`, and the server opens it with everything
+behind it:
+```xml
+<Monster Index="2493" IsTrap="0" IsNpc="1" NpcType="2" Name="Warehouse Keeper" Level="2" ... />
 ```
 
 ---

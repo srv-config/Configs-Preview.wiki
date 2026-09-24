@@ -638,7 +638,7 @@ function onNpcTalk(oPlayer, oNpc)
 
 **Type:** Sync
 
-**Called when:** Player talks to NPC
+**Called when:** Player talks to NPC - an object of type NPC: the server's own NPC classes, `ShopList.xml` shop NPCs, and custom ids marked `IsNpc="1"` in `MonsterList.xml` (see [A talking NPC](CustomMonsters-Adding#a-talking-npc))
 
 **Parameters:**
 
@@ -651,8 +651,11 @@ function onNpcTalk(oPlayer, oNpc)
 
 | Return | Effect |
 |--------|--------|
-| `1` | Stop processing further C++ code |
-| `0` or `nil` | Allow command - C++ continues normal execution |
+| `1` | Skip the NPC's own handling - its dialog, shop, warehouse or chaos machine |
+| `0` or `nil` | The NPC works as usual |
+
+A bound [window from an NPC](LuaUI-Server#opening-a-window-from-an-npc) is answered
+here first: `Callbacks.lua` returns `1` when `NpcWindow.OnTalk` takes the NPC.
 
 **Usage:**
 ```lua
@@ -660,9 +663,9 @@ function onNpcTalk(oPlayer, oNpc)
     if oPlayer ~= nil and oNpc ~= nil then
         Log.Add(string.format("%s talked to NPC %d", oPlayer.Name, oNpc.Class))
         
-        -- Custom NPC dialog
-        if oNpc.Class == 257 then  -- Custom NPC
-            Message.Send(0, oPlayer.Index, 0, "Welcome to my shop!")
+        -- A greeting from one NPC
+        if oNpc.Class == 257 then  -- Shadow Phantom Soldier
+            Message.Send(0, oPlayer.Index, 0, "Welcome, traveller!")
         end
     end
     return 0
@@ -679,20 +682,20 @@ function onCloseWindow(oPlayer)
 
 **Type:** Sync
 
-**Called when:** Player end conversation with NPC by closing NPC window
+**Called when:** The client sends the game's close-window packet - closing an NPC dialog, shop or warehouse, or hiding a Lua window the server let open. The packet names no window
 
 **Parameters:**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `oPlayer` | object (stObject) | Player talking to NPC |
+| `oPlayer` | object (stObject) | Player who closed the window |
 
 **Return value:**
 
 | Return | Effect |
 |--------|--------|
-| `1` | Stop processing further C++ code |
-| `0` or `nil` | Allow command - C++ continues normal execution |
+| `1` | Skip the engine's close handling - the interface state, a Lua window's `LUAWINDOW` included, stays set |
+| `0` or `nil` | The server ends the open interface (cancels a trade, closes a warehouse) and resets the state to `NONE`; a chaos box is left alone |
 
 **Usage:**
 ```lua

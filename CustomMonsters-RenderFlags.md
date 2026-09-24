@@ -23,6 +23,7 @@ from distinct names, never the same one twice.
 | `CHROME5` | soft light variant |
 | `CHROME6` `CHROME7` | chrome variants |
 | `CHROME8` | lucky item effect |
+| `CHROME9` | chrome variant of its own, scrolled on two axes at once |
 | `METAL` | metallic reflection, brighter than `CHROME` |
 | `OIL` | oily sheen |
 | `LIGHTMAP` | modulate with the light map instead of alpha blending |
@@ -33,13 +34,29 @@ from distinct names, never the same one twice.
 | `WAVE` | wave / distortion pass |
 | `NODEPTH` | skip the depth test, so the model draws over everything |
 | `DOPPELGANGER` | doppelganger tint |
+| `MULTIPLY` | multiply the scene by the model: by the texture's alpha where it has one, by its colour where it has not |
+| `HEIGHT_CLIP` | cut the model off at a height - see below |
 
 Two rules about how the mask is read:
 
-- `BRIGHT`, `DARK` and `LIGHTMAP` are **alternatives**. The first found wins, in that
-  order, and the rest are ignored.
+- `BRIGHT`, `DARK`, `MULTIPLY` and `LIGHTMAP` are **alternatives**. The first found wins, in
+  that order, and the rest are ignored.
 - Any of `CHROME*` / `METAL` / `OIL` moves the whole draw onto the chrome path, where
   meshes marked as non-blending are skipped entirely.
+
+## HEIGHT_CLIP cuts the model off at a height
+
+With `HEIGHT_CLIP` in the mask, a triangle whose three corners all sit below a given height
+is not drawn. The height is a world Z, taken from `m.blendMeshTexCoordV`, so it is the same
+number a position uses - not a fraction of the model.
+
+```lua
+m.renderFlags = Enums.RenderFlags.TEXTURE + Enums.RenderFlags.HEIGHT_CLIP
+m.blendMeshTexCoordV = m.positionZ + 80    -- only what is 80 units above its feet is drawn
+```
+
+That field is also the blend mesh's texture offset, so a monster that already animates its
+blend mesh with it cannot use both at once.
 
 ## LIGHTMAP throws your colour away
 

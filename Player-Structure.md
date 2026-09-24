@@ -404,8 +404,9 @@ action while the player is busy in another interface.
 | | | | `LUAWINDOW` | 25 |
 
 `LUAWINDOW` (25) is the type for a custom Lua UI window. Unlike the native interfaces,
-the engine does not set it for you - the window's server script sets it on open and
-clears it on close (there is no automatic close event for a Lua window). See
+the engine does not set it for you - the window's server script sets it on open. The
+server clears it on the game's close-window packet, which the client sends when a
+server-opened window is hidden - not when one is deleted or reloaded. See
 [One window at a time](LuaUI-Server#one-window-at-a-time) for the open-gate pattern.
 
 ```lua

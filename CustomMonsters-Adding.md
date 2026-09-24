@@ -85,7 +85,7 @@ client's `Data\Sound\`.
 | Attribute | Meaning |
 |-----------|---------|
 | `ID` | the monster id, matching the server's monster type |
-| `NPC` | `1` for a non-combat NPC, `0` for a monster |
+| `NPC` | `1` for an NPC the player talks to instead of attacking, `0` for a monster. The server needs `IsNpc` as well - see [A talking NPC](#a-talking-npc) |
 | `Name` | a label for you, not read - the name in game comes only from [`npcName.txt`](#npcnametxt) |
 
 ### `<Model>`
@@ -267,6 +267,42 @@ There is no limit on the number of rows or on the id - the client keeps the rows
 monster id, so a row for 2499 works. The `// MAX : 1024` line at the top of the game's
 own file is only a comment. Keep one row per id.
 
+## A talking NPC
+
+`NPC="1"` makes the client talk to the monster instead of attacking it. The server
+has to agree: it decides which classes are NPCs from a list of its own, and a custom
+id is not on it. Mark the class in the server's `MonsterList.xml`:
+
+```xml
+<Monster Index="2493" IsTrap="0" IsNpc="1" NpcType="2" Name="Warehouse Keeper" Level="2" ... />
+```
+
+| Attribute | Meaning |
+|-----------|---------|
+| `IsNpc` | `1` makes the class an NPC - talked to, not fought, and passed to Lua [`onNpcTalk`](Callbacks#onnpctalk). The server's own NPC classes need no `IsNpc` |
+| `NpcType` | the game's own window it opens when `onNpcTalk` returns `0` - `0` none, `2` warehouse, `3` chaos machine. Any other value is logged and read as `0`. Only with `IsNpc` |
+
+Without `IsNpc` a class placed in `MonsterSpawn.xml` stays a monster: talking to it
+never reaches `onNpcTalk`, area skills and summons hit it, and a talk leaves the player
+looking at an empty shop. A `ShopList.xml` NPC is made an NPC by the shop system itself.
+
+What talking to it should do decides where it stands:
+
+| The NPC should | Place it in | And |
+|----------------|-------------|-----|
+| open a Lua window or a client panel | `MonsterSpawn.xml` | bind it with [`NpcWindow.Bind`](LuaUI-Server#opening-a-window-from-an-npc) |
+| be a warehouse or a chaos machine | `MonsterSpawn.xml` | `NpcType` `2` or `3` |
+| be a shop | `ShopList.xml`, **not** `MonsterSpawn.xml` | a shop item file, the same as the game's own shops |
+| run a script of your own | `MonsterSpawn.xml` | handle it in [`onNpcTalk`](Callbacks#onnpctalk) |
+
+The shop system spawns a shop NPC from its `ShopList.xml` row and finds its shop by
+class, map and position. One also placed in `MonsterSpawn.xml` stands there twice, and
+that copy is no shop.
+
+A model from `Data\NPC\` can be reused by file (`Path="Data\NPC\" File="Smith01"`),
+but check it has meshes of its own. Some of the game's NPCs are assembled from part
+models, and their main `.bmd` is a bare skeleton that draws nothing - `Man01` is one.
+
 ## Config or script, not both
 
 A monster with a script that registers `OnRender` is driven entirely from Lua, and
@@ -294,6 +330,7 @@ of that name when the monster is set up.
 - [ ] sound ids referenced in `<Sound>` exist in `<SoundList>`
 - [ ] with `<SoundAction>` slots set, each points at an animation the model has
 - [ ] monster defined on the server with the same id
+- [ ] an NPC: `NPC="1"` here, `IsNpc="1"` in `MonsterList.xml`, and its spot in `MonsterSpawn.xml` or `ShopList.xml`
 - [ ] a row for the id in `npcName.txt` in `Lang.mpr`
 - [ ] script named after the monster id, if it needs one
 
@@ -304,3 +341,4 @@ of that name when the monster is set up.
 - [Render flags](CustomMonsters-RenderFlags) - what each `<Render Flags>` name does
 - [Objects and the sandbox](CustomGame-Objects) - the object API a script uses
 - [Custom Maps & Monsters](CustomGame-Home) - turning the plugin on
+- [A window from an NPC](LuaUI-Server#opening-a-window-from-an-npc) - Lua UI windows and client panels opened by talking

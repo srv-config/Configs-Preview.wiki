@@ -166,6 +166,9 @@ P.Exchange = {
 }
 ```
 
+The shipped scripts take `100` and `101` (the demo), `110` (the Coin Exchange
+ticker) and `120` ([windows opened from an NPC](LuaUI-Server#opening-a-window-from-an-npc)).
+
 The running example's ticker is exactly this case: it needs the current rate, but
 it is a HUD panel with no window channel of its own.
 

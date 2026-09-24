@@ -39,25 +39,39 @@ end)
 
 Reading the state refuses the open while another interface is up. Setting it to
 `LUAWINDOW` does the reverse - the native systems now treat the player as busy and
-will not start a trade or a shop over your window, and a second Lua window meets the
-same guard and is refused.
+will not start a trade or a shop over your window, and a second Lua window with the
+same guard is refused.
 
-**If you set it, you must clear it.** There is no server-side close event for a Lua
-window - the engine reports opens and uses, never closes. Send a close action from
-the client like any other use message, and clear the state in its handler:
+**The engine clears it on close.** Hiding a window the server let open - ESC, or the
+script hiding it (`visible = false`, its X button) - sends the game's ordinary
+close-window packet on the next frame. The server calls
+[`onCloseWindow`](Callbacks#onclosewindow), and when that returns `0`, as shipped, it
+ends whatever interface is open and resets the state to `NONE`. A `hud` window never
+asked to open, so it never reports a close either.
+
+The packet names no window - the game's own NPC windows send the same one - so
+`onCloseWindow` cannot tell which window closed. A second window without the guard
+clears the first one's state when it closes. A window removed while open
+(`UI.DelWindow` or a script reload), or hidden before the server's answer arrives,
+sends nothing, which leaves the player busy until the next close or a relog.
+
+A window that needs its own cleanup sends a close action from the client. ESC hides a
+window without calling its script, so send it from an `Event.on("update")` handler
+watching `win:isVisible()`, not only from the X button:
 
 ```lua
 UIWindow.On(S.id, S.CLOSE, function(oPlayer)   -- S.CLOSE: a use action you define
-	oPlayer:SetIfState(0, 0, Enums.IfState.NONE)
+	-- whatever the window keeps for the player
 end)
 ```
 
-All of this is optional. A window that is fine to sit alongside a trade or a shop
-never touches `IfState` - most decorative or informational panels do not. Reach
-for it only when your window must be mutually exclusive with other interfaces. And if
-you want the check but not the block, keep the guard and drop the `SetIfState` pair -
-reading `GetIfStateType` on open costs nothing and can never leave a player stuck
-busy. The full type list is in
+Leaving `IfState` alone is not neutral: the close packet ends whatever interface the
+player has open, so closing any window but a `hud` cancels a trade and ends a shop or
+warehouse. A panel that must sit beside those should be a `hud`; any other window is
+safer with the full guard. If you want the check but not the block, keep the guard and
+drop the `SetIfState` call - reading `GetIfStateType` on open costs nothing and can
+never leave a player stuck busy, but a trade or shop started after the open still ends
+when the window closes. The full type list is in
 [Player structure](Player-Structure#setifstate--getifstateuse--getifstatestate--getifstatetype).
 
 ## The protocol entry
@@ -479,7 +493,45 @@ disconnect the player or stop other windows. The window will simply never answer
 which from the player's side looks like a button that does nothing - so check the
 log first when a window goes quiet.
 
+## Opening a window from an NPC
+
+Talking to an NPC can open a window, or one of the client's own panels, instead of
+the NPC's dialog. The server holds the binding, in `Includes\NpcWindow.lua`:
+
+```lua
+NpcWindow.Bind({ class = 2497, window = UIProtocol.WINDOW.DEMO, only = true })
+NpcWindow.Bind({ class = 2495, map = 0, panel = UIProtocol.PANEL.RANKING })
+```
+
+| Field | Meaning |
+|-------|---------|
+| `class` | the NPC's class |
+| `map` | optional - binds only the NPC on that map |
+| `window` | a window id from `UIProtocol.WINDOW` |
+| `panel` | instead of `window`, one of the client's panels from `UIProtocol.PANEL` - the values of the client's `UI.PANEL` |
+| `only` | `true` - the window opens, and takes actions, only for a player who talked to that NPC and stands within 5 tiles of it. It holds for the window wherever it opens from, keys and buttons included |
+
+Put the line in the window's own server script. The NPC is an ordinary
+`MonsterSpawn.xml` entry whose class is marked `IsNpc="1"` - see
+[A talking NPC](CustomMonsters-Adding#a-talking-npc).
+
+The talk reaches [`onNpcTalk`](Callbacks#onnpctalk), which returns `1` for a bound
+NPC, so its own dialog stays shut. The server sends general-channel opcode `120`
+naming the window, and the client's `Windows\NpcWindow.lua` shows it the ordinary way:
+it asks the server, and [the open gate](#the-open-gate) still decides. A panel is
+the client's own and opens at once. A `hud` window is never opened this way, since it
+shows without asking.
+
+`only` is checked on every open and every action, so walking away with the window up
+and pressing a button does nothing. Without `only` the NPC is one more way to open a
+window that also opens from a key or a button.
+
+Do not bind an NPC that should open one of the game's own windows - a shop, a
+warehouse or a chaos machine. Those come from `NpcType` and `ShopList.xml`, and a
+binding takes the NPC over.
+
 ## See Also
 
 - [Protocol](LuaUI-Protocol) - payload types and result-code conventions
+- [A talking NPC](CustomMonsters-Adding#a-talking-npc) - making a custom id an NPC on the server
 - [Global Functions](Global-Functions) - `Coin`, `Player.CheckItemAction`, `Inventory`
