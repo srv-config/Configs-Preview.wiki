@@ -2310,7 +2310,7 @@ end
 Item.IsExcSocketAccessory(iItemId)
 ```
 
-> ⚠️ **Not available in s6** - This function does not exist in the s6 build. Use `Item.GetExcellentOption()` in s6 instead.
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
 
 **Parameters:**
 - `iItemId` (int): Item ID
@@ -2443,31 +2443,6 @@ Item.IsMasterPentagramJewel(iItemId)
 ```lua
 if Item.IsMasterPentagramJewel(itemId) then
     -- Handle master pentagram jewel
-end
-```
-
----
-
-### Item.GetExcellentOption
-
-```lua
-Item.GetExcellentOption(iItemId)
-```
-
-> 🔵 **s6 only** - This function exists only in the s6 build.
-
-**Parameters:**
-- `iItemId` (int): Item ID
-
-**Returns:** `int` - Excellent option flags
-
-**Description:** Returns excellent option bitmask for the given item. In s7+ this functionality is split into dedicated type-check functions.
-
-**Usage:**
-```lua
-local excOptions = Item.GetExcellentOption(itemId)
-if excOptions > 0 then
-    Log.Add(string.format("Item has excellent options: %d", excOptions))
 end
 ```
 

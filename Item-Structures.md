@@ -649,7 +649,6 @@ end
 | `Option` | short | Has additional option (-1, 0, 1-7) |
 | `Anc` | short | Is ancient/set item (0-1) |
 | `Socket` | short | Is socket item (-2, 0-5) |
-| `Exc` | short | 🔵 *(s6 only)* Is excellent item (-1, 0-1) |
 | `Elemental` | short | *(s7+ only)* Is elemental item (-1, 0-5) |
 | `ErrtelRank` | short | *(s7+ only)* Errtel rank enabled (1-5) |
 | `MuunEvolutionItemType` | BYTE | *(s7+ only)* Muun evolution item type |
@@ -676,7 +675,7 @@ bagItem:SetSocket(index, value)
 
 ---
 
-#### GetExc / SetExc *(s7+ only)*
+#### GetExc / SetExc
 
 ```lua
 bagItem:GetExc(index)
@@ -744,7 +743,6 @@ bagItem:SetOptSlot(index, value)
 |-------|------|-------------|
 | `SetOption` | BYTE | Set/Ancient option |
 | `Duration` | time_t | Item duration |
-| `ExcOption` | BYTE | 🔵 *(s6 only)* Excellent options bitmask |
 | `SocketCount` | int | 🔵 *(s6 only)* Number of sockets |
 
 ### State Flags *(s7+ only)*
@@ -762,11 +760,11 @@ bagItem:SetOptSlot(index, value)
 | `GremoryCaseGiveType` | BYTE | Gremory Case give type |
 | `GremoryCaseReceiptDuration` | DWORD | Gremory Case receipt duration |
 
-### Methods *(s7+ only)*
+### Methods
 
-> ⚠️ **Not available in s6** - Methods below do not exist in the s6 build.
+**Note:** All array methods use 1-based indexing
 
-#### GetSocket / SetSocket
+#### GetSocket / SetSocket *(s7+ only)*
 
 ```lua
 result:GetSocket(index)
@@ -796,7 +794,7 @@ result:SetExc(index, value)
 
 ---
 
-#### GetOptSlot / SetOptSlot
+#### GetOptSlot / SetOptSlot *(s7+ only)*
 
 ```lua
 result:GetOptSlot(index)
