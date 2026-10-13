@@ -21,13 +21,16 @@ win:background(function(s, h)
 end)
 ```
 
-The three draw calls, all on the handle:
+The draw calls, all on the handle:
 
 ```lua
 renderColor(x, y, w, h, color)
 renderText(text, x, y, w, h [, align [, color [, fontSize]]])
 renderImage(slot, x, y, w, h [, sx, sy, sw, sh] [, color [, mode]])
+renderItem(item, x, y, w, h [, tooltip])
 ```
+
+`renderItem` draws one of the game's item models, see [Item models](#item-models).
 
 `renderImage` without the source rectangle draws the whole bitmap; with it, only
 that region. The source rectangle is all four values or none, so `color` is read
@@ -44,9 +47,9 @@ it is and the alpha byte fades it. `mode` picks how it is drawn, see
 | `color` | `RGBA(r, g, b, a)`, each component 0-255 |
 | `mode` | `Enums.Image.NORMAL` (0), `Enums.Image.ADD` (1), `Enums.Image.SMOOTH` (2), added together to combine |
 
-Panels expose the same three methods, relative to the panel.
+Panels expose the same methods, relative to the panel.
 
-`UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` do the same in **screen**
+`UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` / `UI.RenderItem` do the same in **screen**
 coordinates. They only work inside a render callback and are ignored elsewhere -
 reach for them when you need to draw outside any window's box.
 
@@ -353,6 +356,85 @@ icon:setImage(R.slot.reward, 0, 0, 32, 32)
 
 Images support `x`, `y`, `width`, `height`, `visible` - enough to move or hide
 them later. They do not react to the mouse; use a button for that.
+
+## Item models
+
+The game's own 3D item models, the way the inventory and the NPC shop show them,
+with the game's item tooltip when you ask for it.
+
+```lua
+local bless, kris
+
+local function items()
+	bless = bless or Item.Create(14, 13)    -- Jewel of Bless
+	kris  = kris  or Item.Create(0, 0, 9)   -- Kris +9
+end
+```
+
+`Item.Create(cat, index [, level])` makes a plain item: the level (0-15) and
+nothing else - no luck, skill, excellent or ancient options, no sockets - at full
+durability. It returns `nil` for an item the client's item list does not have, and
+before the game itself is up - so create items in game, the first time you need
+them, and keep them in a variable: an item is freed when nothing refers to it any
+more. An item reads back `cat`, `index` and `level`.
+
+```lua
+win:background(function(s, h)
+	items()
+
+	if bless and h:renderItem(bless, 12, 40, 40, 40, true) then
+		-- the mouse is on the model
+	end
+end)
+```
+
+`renderItem(item, x, y, w, h [, tooltip])` sizes the model to fill the
+box with a small margin, at the proportions it has in the inventory, and centres
+it there. It answers whether the mouse is on the model, so a click or a hover
+effect needs nothing else.
+
+`tooltip` set to `true` shows the game's item tooltip while the mouse is on the
+model, and it goes again when the mouse leaves or the model is no longer drawn.
+Leave it out for a model on its own. The game has one tooltip at a time: none
+appears while another is open or an item is held on the cursor.
+
+Windows and panels draw it relative to themselves, `UI.RenderItem` in screen
+coordinates. A panel's render callback is neither clipped nor scrolled with the
+panel's content, so keep a model drawn there inside the panel's box.
+
+### Inside the game's own windows
+
+A model can also sit on one of the client's windows, drawn when the game draws that
+window's own item models - under any window covering it, exactly like the game's:
+
+```lua
+UI.OnGameWindowRender("mcSeasonPass", function(w)
+	items()
+
+	if bless then
+		w:renderItem(bless, 100, 50, 58, 46, true)
+	end
+end)
+```
+
+`UI.OnGameWindowRender(name, fn)` calls `fn` every frame the window is shown.
+`w:renderItem` takes the same arguments as above, but in the units of the window's
+own Flash movie from its top-left corner - the numbers a SWF editor shows - not in
+canvas units. `w.name` is the window's name. Only `w:renderItem` draws there; the
+other draw calls belong to your own windows.
+
+A model is not cut by the window's own masks, so one in a scrolling list would show
+above and below it. `w:setClip(x, y, w, h)`, in the same units, cuts every model
+drawn after it in that callback to the box - give it the list's visible area and an
+entry half scrolled out shows half its model, like the rest of the entry. The mouse
+only counts where the model shows.
+
+One callback per window: registering a name again replaces it, and `nil` removes
+it. A window the game has not made yet is fine - the callback is attached once it
+appears, so registering when the script loads works.
+
+`UI.GameWindowNames()` lists the names of the client's windows, empty until the
+game has made them; `mcSeasonPass` is the MU Pass window.
 
 ## A drawn HUD panel
 

@@ -382,7 +382,7 @@ The rest:
 | `getLabel(id)` `getButton(id)` `getTextInput(id)` `getScrollPanel(id)` | fetch a control back by id |
 | `delControl(id)` | remove one control |
 | `checkHover(x, y, w, h)` | whether the cursor is over that box, in the parent's own coordinates |
-| `renderColor` `renderText` `renderImage` | draw, see [Designing a window](LuaUI-Design) |
+| `renderColor` `renderText` `renderImage` `renderItem` | draw, see [Designing a window](LuaUI-Design) |
 | `setAttach(v)` / `getAttach()` | park any Lua value on the window or panel |
 
 Ids are per parent, and creating a control with an id already in use **replaces**
@@ -423,7 +423,10 @@ local lbl = w:getLabel(3)
 | `ui.ConfirmUrl(url, opts)` | the confirmation box above |
 | `ui.LangText(section, id, fallback)` | a string from `CustomText.xml` by section name, or the fallback when it is not there |
 | `UI.ToCodePage(s)` / `UI.FromCodePage(s)` / `UI.CodePage()` | encoding, see [Text input](LuaUI-TextInput) |
-| `UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` | screen-space draws, inside a render callback only |
+| `UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` / `UI.RenderItem` | screen-space draws, inside a render callback only |
+| `Item.Create(cat, index [, level])` | an item to draw with `renderItem`, or `nil`; see [Item models](LuaUI-Design#item-models) |
+| `UI.OnGameWindowRender(name, fn)` | `fn` draws item models on one of the game's own windows, see [Inside the game's own windows](LuaUI-Design#inside-the-games-own-windows) |
+| `UI.GameWindowNames()` | the names of the game's own windows, for `UI.OnGameWindowRender` |
 | `UI.GetTickCount()` | milliseconds from a monotonic clock, for animation, see [Animating a drawing](LuaUI-Design#animating-a-drawing) |
 | `UI.WindowIds()` | the ids of every live window, whether or not a script registered them |
 | `UI.ShowPanel(panel [, show])` / `UI.TogglePanel(panel)` | the game's own panels, see [Opening the game's panels](#opening-the-games-panels) |
