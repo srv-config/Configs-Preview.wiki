@@ -695,7 +695,7 @@ function onCloseWindow(oPlayer)
 | Return | Effect |
 |--------|--------|
 | `1` | Skip the engine's close handling - the interface state, a Lua window's `LUAWINDOW` included, stays set |
-| `0` or `nil` | The server ends the open interface (cancels a trade, closes a warehouse) and resets the state to `NONE`; a chaos box is left alone |
+| `0` or `nil` | The server ends the open interface (cancels a trade, closes a warehouse) and resets the state to `NONE`; the Cash Shop and a chaos box are left alone |
 
 **Usage:**
 ```lua

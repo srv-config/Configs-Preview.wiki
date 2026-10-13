@@ -46,7 +46,8 @@ same guard is refused.
 script hiding it (`visible = false`, its X button) - sends the game's ordinary
 close-window packet on the next frame. The server calls
 [`onCloseWindow`](Callbacks#onclosewindow), and when that returns `0`, as shipped, it
-ends whatever interface is open and resets the state to `NONE`. A `hud` window never
+ends whatever interface is open and resets the state to `NONE`. The Cash Shop and a
+chaos box are left alone - they close only through their own packets. A `hud` window never
 asked to open, so it never reports a close either.
 
 The packet names no window - the game's own NPC windows send the same one - so
