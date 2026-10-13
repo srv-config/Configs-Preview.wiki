@@ -1740,9 +1740,9 @@ end
 function onShopBuyItem(oPlayer, oItem)
 ```
 
-**Type:** Sync (can prevent purchase)
+**Type:** Sync
 
-**Called when:** Player buys item from NPC shop
+**Called when:** Player buys item from NPC shop, for Zen or Ruud
 
 **Parameters:**
 
@@ -1750,6 +1750,10 @@ function onShopBuyItem(oPlayer, oItem)
 |-----------|------|-------------|
 | `oPlayer` | object (stObject) | Player buying item |
 | `oItem` | object (ItemInfo) | Item being purchased |
+
+**Notes:**
+- Called after the purchase is done, so it cannot prevent it; the return value is ignored.
+- Ruud shop (since 21.2.3.8 S and 22.1.1.0 T2): called only for a successful purchase, `oItem` is the item bought with its options already rolled.
 
 **Usage:**
 ```lua
