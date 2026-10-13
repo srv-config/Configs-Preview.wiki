@@ -424,7 +424,7 @@ local lbl = w:getLabel(3)
 | `ui.LangText(section, id, fallback)` | a string from `CustomText.xml` by section name, or the fallback when it is not there |
 | `UI.ToCodePage(s)` / `UI.FromCodePage(s)` / `UI.CodePage()` | encoding, see [Text input](LuaUI-TextInput) |
 | `UI.RenderColor` / `UI.RenderText` / `UI.RenderImage` / `UI.RenderItem` | screen-space draws, inside a render callback only |
-| `Item.Create(cat, index [, level])` | an item to draw with `renderItem`, or `nil`; see [Item models](LuaUI-Design#item-models) |
+| `Item.Create(cat, index [, level])` | an item to draw with `renderItem`, or `nil`; it reads back `cat`, `index`, `level` and `name`; see [Item models](LuaUI-Design#item-models) |
 | `UI.OnGameWindowRender(name, fn)` | `fn` draws item models on one of the game's own windows, see [Inside the game's own windows](LuaUI-Design#inside-the-games-own-windows) |
 | `UI.GameWindowNames()` | the names of the game's own windows, for `UI.OnGameWindowRender` |
 | `UI.GetTickCount()` | milliseconds from a monotonic clock, for animation, see [Animating a drawing](LuaUI-Design#animating-a-drawing) |

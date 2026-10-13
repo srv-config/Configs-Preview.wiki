@@ -376,7 +376,15 @@ nothing else - no luck, skill, excellent or ancient options, no sockets - at ful
 durability. It returns `nil` for an item the client's item list does not have, and
 before the game itself is up - so create items in game, the first time you need
 them, and keep them in a variable: an item is freed when nothing refers to it any
-more. An item reads back `cat`, `index` and `level`.
+more. An item reads back `cat`, `index`, `level` and `name`.
+
+`name` is the item's name from the game's item list, as the client has it in its
+own language, without the level. The game writes a levelled item as the name and
+the level - `Kris +9` - so add the level yourself to show one the same way:
+
+```lua
+local label = kris.level > 0 and ("%s +%d"):format(kris.name, kris.level) or kris.name
+```
 
 ```lua
 win:background(function(s, h)
