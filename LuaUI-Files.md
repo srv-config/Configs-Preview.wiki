@@ -105,7 +105,7 @@ windows shipped as examples are kept out of the way:
 
 ```
 UI\Windows\DemoWindows.lua     loaded by the scan, and asks for the rest
-UI\Windows\Demo\              CoinExchange, Demo, FxShowcase, UIPlacement, ...
+UI\Windows\Demo\              CoinExchange, Demo, FxShowcase, ItemModels, UIPlacement, ...
 ```
 
 One flag in `Registry.lua` decides:

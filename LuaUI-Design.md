@@ -419,6 +419,9 @@ Windows and panels draw it relative to themselves, `UI.RenderItem` in screen
 coordinates. A panel's render callback is neither clipped nor scrolled with the
 panel's content, so keep a model drawn there inside the panel's box.
 
+The example window `UI\Windows\Demo\ItemModels.lua` puts all of this together: a
+grid of models with their names, the tooltip and the mouse.
+
 ### Inside the game's own windows
 
 A model can also sit on one of the client's windows, drawn when the game draws that
