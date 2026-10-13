@@ -82,6 +82,7 @@ scripts run [LuaJIT (Lua 5.1)](https://luajit.org/); its
 | add a world the client never shipped with | [Adding a map](CustomMaps-Adding) |
 | put your own model on a monster | [Adding a monster](CustomMonsters-Adding) |
 | fade the horizon instead of ending in black | [Distance fog](CustomGame-Fog) |
+| balance the classes - damage, defense, skills, PvP and PvM | [Character balance](Balance-Characters) |
 
 **See it working.** [Common Tasks](#common-tasks) below has copy-paste snippets;
 [Learning Path](#learning-path) is a longer guided route.
@@ -143,6 +144,15 @@ sandboxed Lua state of their own for both.
 - **[Render flags](CustomMonsters-RenderFlags)** - the mask the body is drawn with
 - **[Objects and the sandbox](CustomGame-Objects)** - the object API both kinds share
 - **[Encrypting files](CustomGame-Encrypt)** - configs, scripts and terrain packed for a live client
+
+---
+
+### Character balance
+
+Which of `CalcCharacter.ini`, `CalcCharacter.lua`, `FormulaData.xml`, the skill scripts and
+`CalcMonster.ini` decides what, and the order to change them in.
+
+- **[Character balance](Balance-Characters)** - the files, how a hit is put together, the order of changes
 
 ---
 

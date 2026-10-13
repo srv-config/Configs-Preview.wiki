@@ -56,4 +56,8 @@
 
 ---
 
+### ⚖️ [Character balance](Balance-Characters)
+
+---
+
 *Version 1.14 | 2026-09-09*
