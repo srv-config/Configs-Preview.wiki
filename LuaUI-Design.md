@@ -27,7 +27,7 @@ The draw calls, all on the handle:
 renderColor(x, y, w, h, color)
 renderText(text, x, y, w, h [, align [, color [, fontSize]]])
 renderImage(slot, x, y, w, h [, sx, sy, sw, sh] [, color [, mode]])
-renderItem(item, x, y, w, h [, tooltip])
+renderItem(item, x, y, w, h [, tooltip [, scale]])
 ```
 
 `renderItem` draws one of the game's item models, see [Item models](#item-models).
@@ -388,7 +388,7 @@ win:background(function(s, h)
 end)
 ```
 
-`renderItem(item, x, y, w, h [, tooltip])` sizes the model to fill the
+`renderItem(item, x, y, w, h [, tooltip [, scale]])` sizes the model to fill the
 box with a small margin, at the proportions it has in the inventory, and centres
 it there. It answers whether the mouse is on the model, so a click or a hover
 effect needs nothing else.
@@ -397,6 +397,15 @@ effect needs nothing else.
 model, and it goes again when the mouse leaves or the model is no longer drawn.
 Leave it out for a model on its own. The game has one tooltip at a time: none
 appears while another is open or an item is held on the cursor.
+
+`scale` changes that size: `1`, the default, fills the box; `1.5` draws the model
+half as large again and `0.5` at half the size, centred on the same box. From about
+`1.1` up the model reaches out of its box. The mouse counts on the model as it is
+drawn. Pass `false` or `nil` as `tooltip` to give a scale without the tooltip:
+
+```lua
+h:renderItem(kris, 12, 40, 40, 40, false, 0.8)
+```
 
 Windows and panels draw it relative to themselves, `UI.RenderItem` in screen
 coordinates. A panel's render callback is neither clipped nor scrolled with the
