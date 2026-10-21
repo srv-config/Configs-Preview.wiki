@@ -1427,6 +1427,32 @@ Player.SendMana(oPlayer.Index, (oPlayer.MaxMana + oPlayer.AddMana), Enums.HPMana
 
 ---
 
+### Player.SendExpToolTip
+
+```lua
+Player.SendExpToolTip(iPlayerIndex)
+```
+
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+
+**Returns:** None
+
+**Description:** Sends the exp tooltip data (static, dynamic, event, VIP and bonus exp rates) to the player's client.
+Call it after directly modifying `oPlayer.Level`, `oPlayer.userData.MasterLevel` or `oPlayer.userData.Resets`,
+so the exp bar tooltip shows the rate the player really gets. `Player.DoReset` sends it by itself.
+
+**Usage:**
+```lua
+-- Reward a reset from a custom event and refresh the exp tooltip
+oPlayer.userData.Resets = oPlayer.userData.Resets + 1
+Player.SendExpToolTip(oPlayer.Index)
+```
+
+---
+
 ### Player.SendTradeOkButton
 
 ```lua
