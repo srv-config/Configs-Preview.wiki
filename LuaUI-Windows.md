@@ -146,7 +146,7 @@ should scroll, not the window.
 | `contentTop` | number, canvas units | `header`, else `28` | where scrollable content begins |
 | `drag` | `{ x, y, w, h }` or `true` | none | grab area; `true` makes the whole header one; omit and the window cannot be dragged |
 | `skin` | table, see [Designing a window](LuaUI-Design) | none | frame bitmap |
-| `mode` | `"window"`, `"hud"` | `"window"` | render tier and open behaviour |
+| `mode` | `"window"`, `"hud"`, `"overlay"` | `"window"` | render tier and open behaviour, see [Window modes](#window-modes) |
 | `clickThrough` | `true` / `false` | `false` | let clicks reach the world underneath |
 | `autoOpen` | `true` / `false` | `false` | show the window when the player enters the world |
 | `priority` | number | `0` | ordering when several windows open together; higher ends up on top |
@@ -233,22 +233,37 @@ way to leave the game unclickable for as long as the window lingers.
 Mouse movement still reaches the game while a modal is up, so the cursor keeps
 working normally; only presses are swallowed.
 
-## Two kinds of window
+## Window modes
 
 `mode` decides which tier the window is drawn in, and that changes more than the
 draw order.
 
-| | `"window"` (default) | `"hud"` |
-|---|---|---|
-| Opening | asks the server first | shows immediately |
-| ESC | closes the topmost open one | ignores it |
-| Z-order | lifts above other windows when clicked | stays under the game's windows |
-| Typical use | something the player opens | a permanent readout |
+| | `"window"` (default) | `"hud"` | `"overlay"` |
+|---|---|---|---|
+| Opening | asks the server first | shows immediately | shows immediately |
+| ESC | closes the topmost open one | ignores it | ignores it |
+| Z-order | lifts above other windows when clicked | stays under the game's windows | drawn last, above everything including the game's own windows |
+| Mouse | in its z-order | in its z-order | first to get it: clicks, the wheel and movement over it never reach the game |
+| Typical use | something the player opens | a permanent readout | a popup on the game's own UI |
 
 A HUD panel usually wants `clickThrough = true` so the world underneath stays
 clickable. Drop that only if the panel has buttons of its own, or if you gave it a
 `drag` area: clicks that pass through never reach the grab area, so a click-through
 panel cannot be moved.
+
+An overlay is a HUD window lifted above the game's GFx windows, for something that
+has to sit on them - the emoji picker opens over the chat input this way. Keep it
+small and close it when it is not needed: while the mouse is over it, the game
+underneath gets nothing. A client whose DLL predates overlays refuses the mode with a
+Lua error, so a script that must run on older clients sets it inside `pcall`, as
+`Emoji.lua` does:
+
+```lua
+local overlayOk = pcall(function()
+	picker.mode = "overlay"
+	bar.mode = "overlay"
+end)
+```
 
 ## Showing and hiding
 
@@ -432,7 +447,7 @@ The handle carries the properties:
 | `x` `y` `width` `height` | number, canvas units | read/write | its box |
 | `scale` | number, multiplier | read | the factor the window is rendered at |
 | `depth` | integer | read/write | draw order within its tier; higher draws later |
-| `mode` | `"window"` / `"hud"` | read/write | render tier; any other string is an error |
+| `mode` | `"window"` / `"hud"` / `"overlay"` | read/write | render tier; any other string is an error |
 | `clickThrough` | boolean | read/write | whether clicks pass through to the world |
 | `visible` | boolean | read/write | writing `true` is the open request |
 | `openParam` | integer | read/write | value sent with the open request |
