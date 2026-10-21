@@ -7,6 +7,7 @@
 | [Text input](#text-input) | `col:TextInput{...}` | a single-line field the player types into |
 | [Image](#image) | `win:handle():addImage(...)` | decoration that ignores the mouse |
 | [Panel](#panel) | `win:Panel{...}` | a sub-area with its own controls, optionally scrolling |
+| [Model view](#model-view) | `win:handle():addModelView(...)` | a monster turning in 3D, Season 22 Part 1-1 only |
 
 The rest of the page is shared ground: [Callbacks](#callbacks) fire per frame,
 [The raw handle](#the-raw-handle) is what the wrapper sits on, [The UI table](#the-ui-table)
@@ -339,6 +340,36 @@ local fill  = win:Panel{ x = 20, y = 90, w = 1,   h = 3, back = RGBA(198, 157, 0
 
 fill:handle().width = 200 * ratio
 ```
+
+## Model view
+
+A monster drawn in 3D inside a box, the way a transformation into it looks - the Skin
+Shop previews its skins this way. Season 22 Part 1-1 clients only; elsewhere
+`addModelView` is `nil`. Like an image it is created on the raw handle:
+
+```lua
+local view = win:handle():addModelView(win:nextId(), 20, 50, 160, 220)
+view.monster = 503   -- the Skin Shop's Panda
+view.spin = 20
+```
+
+| Property | Type | Access | What it is |
+|----------|------|--------|------------|
+| `id` | integer | read | the id it was created with |
+| `x` `y` `width` `height` | number, canvas units | read/write | its box |
+| `visible` | boolean | read/write | shown or not |
+| `monster` | integer | read/write | the monster index to show; `-1` (default) shows nothing |
+| `angle` | number, degrees | read/write | which way the model faces |
+| `spin` | number, degrees a second | read/write | turns it on its own, paused while it is dragged; `0` by default |
+| `zoom` | number, multiplier | read/write | `1` fits the model to the box; above 1 closer, below 1 farther |
+| `drag` | boolean | read/write | the player turns it by dragging with the left button; `true` by default |
+| `dragging` | boolean | read | the player is turning it right now |
+| `ready` | boolean | read | the model is built |
+| `render` | function, or `nil` | read/write | called with the view after the model is drawn, to draw over it |
+
+- The model is built only in the game world, not at character select, and again after
+  a map change, so `ready` stays `false` for a moment after `monster` changes.
+- At most four views show a model at the same time; a fifth stays empty.
 
 ## Callbacks
 
