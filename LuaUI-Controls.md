@@ -461,11 +461,32 @@ local lbl = w:getLabel(3)
 | `UI.GetTickCount()` | milliseconds from a monotonic clock, for animation, see [Animating a drawing](LuaUI-Design#animating-a-drawing) |
 | `UI.WindowIds()` | the ids of every live window, whether or not a script registered them |
 | `UI.ShowPanel(panel [, show])` / `UI.TogglePanel(panel)` | the game's own panels, see [Opening the game's panels](#opening-the-games-panels) |
+| `UI.GetOption(name [, default])` | a player setting from the client's `config.ini` `[LuaUI]`, as a string; `default` (or `""`) when it is not set, see [Player settings](#player-settings) |
+| `UI.SetOption(name, value)` | writes a player setting to `config.ini` `[LuaUI]`; `true` when it was written |
 | `Log.Add(text)` / `Log.AddC(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (`AddC` colour from `Enums.Color`) |
 | `Lang.GetText(type, id)` / `Lang.TYPE.*` | localised text from `CustomText.bmd`, see [Localised text](#localised-text) |
 
 `ui.Window` covers everything `UI.NewWindow` does and adds layout, skinning and
 placement, so reach for the raw call only when you have a reason to.
+
+## Player settings
+
+`UI.GetOption` and `UI.SetOption` keep a player's own choices - a feature switched
+off, a remembered tab - in the `[LuaUI]` section of the client's `config.ini`, so they
+survive a restart and stay on that computer. The emoji window keeps its switch this way:
+
+```lua
+local OPTION = "EmojiShow"
+
+local show = UI.GetOption(OPTION, "1") ~= "0"   -- "1" until the player changes it
+UI.SetOption(OPTION, show and "1" or "0")
+```
+
+- Values are strings both ways; convert numbers yourself.
+- A name is 1-64 letters, digits or `_`, anything else is a Lua error. Only `[LuaUI]`
+  is reachable, never the client's own settings.
+- `UI.SetOption` cuts the value to 255 characters and drops line breaks.
+- A player can set the same key by hand under `[LuaUI]`, for example `EmojiShow=0`.
 
 ## Opening the game's panels
 
