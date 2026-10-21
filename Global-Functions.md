@@ -1453,6 +1453,32 @@ Player.SendExpToolTip(oPlayer.Index)
 
 ---
 
+### Player.SendPKLevel
+
+```lua
+Player.SendPKLevel(iPlayerIndex, btPKLevel)
+```
+
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `btPKLevel` (int): PK level to show, the same values as `oPlayer.PKLevel` (0-6, 3 is a normal player)
+
+**Returns:** None
+
+**Description:** Sends the player's PK level (the colour of the name) to the player's client and to the players around.
+It only refreshes the clients - set `oPlayer.PKLevel` first, so the server works with the same level.
+
+**Usage:**
+```lua
+-- Show a normal name colour after the script has set the level
+oPlayer.PKLevel = 3
+Player.SendPKLevel(oPlayer.Index, oPlayer.PKLevel)
+```
+
+---
+
 ### Player.SendTradeOkButton
 
 ```lua
