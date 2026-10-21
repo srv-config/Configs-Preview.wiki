@@ -463,6 +463,9 @@ local lbl = w:getLabel(3)
 | `UI.ShowPanel(panel [, show])` / `UI.TogglePanel(panel)` | the game's own panels, see [Opening the game's panels](#opening-the-games-panels) |
 | `UI.GetOption(name [, default])` | a player setting from the client's `config.ini` `[LuaUI]`, as a string; `default` (or `""`) when it is not set, see [Player settings](#player-settings) |
 | `UI.SetOption(name, value)` | writes a player setting to `config.ini` `[LuaUI]`; `true` when it was written |
+| `UI.GameInvoke(path, ...)` | calls an ActionScript function of the game's GFx windows, see [Calling the game's GFx windows](#calling-the-games-gfx-windows) |
+| `UI.GameToCanvas(x, y [, w, h])` | GFx stage units to canvas units, two or four values; `nil` before the game's UI exists |
+| `UI.ScreenPixels()` | two values - the game window's width and height in pixels |
 | `Log.Add(text)` / `Log.AddC(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (`AddC` colour from `Enums.Color`) |
 | `Lang.GetText(type, id)` / `Lang.TYPE.*` | localised text from `CustomText.bmd`, see [Localised text](#localised-text) |
 
@@ -487,6 +490,35 @@ UI.SetOption(OPTION, show and "1" or "0")
   is reachable, never the client's own settings.
 - `UI.SetOption` cuts the value to 255 characters and drops line breaks.
 - A player can set the same key by hand under `[LuaUI]`, for example `EmojiShow=0`.
+
+## Calling the game's GFx windows
+
+All of the game's GFx windows live in one movie, and `UI.GameInvoke` calls an
+ActionScript function in it by path - `"_root.Function"` or `"_root.<window>.Function"`.
+It only reaches functions a movie defines, so it is meant for movies you ship
+yourself: the emoji pack's `Chat.ozg` adds `EmojiQuery`, `EmojiInsert` and
+`EmojiSetEnabled`, and `Emoji.lua` asks it where the chat input is:
+
+```lua
+local s = UI.GameInvoke("_root.EmojiQuery")   -- "visible,edit,x1,y1,x2,y2,..."
+local v = {}
+
+for part in s:gmatch("[^,]+") do
+	v[#v + 1] = tonumber(part)
+end
+
+local cx, cy, cw, ch = UI.GameToCanvas(v[3], v[4], v[5] - v[3], v[6] - v[4])
+```
+
+- Up to eight arguments: numbers, strings (UTF-8), booleans or `nil`; anything else is
+  a Lua error.
+- It returns the function's number, string or boolean, and `nil` for anything else,
+  including a function the movie does not have.
+- `UI.GameToCanvas` takes what ActionScript's `getBounds(_level0)` gives and turns it
+  into canvas units, so a window of yours can sit exactly on a part of the game's UI.
+- The canvas stretches both axes to the screen, so a square in canvas units is square
+  on screen only when its width is scaled by `(h / 480) / (w / 640)`, with `w, h` from
+  `UI.ScreenPixels()`.
 
 ## Opening the game's panels
 
