@@ -608,6 +608,7 @@ page: **[Custom text](LuaUI-CustomText)**.
 | `Input.KeyDown(vk)` | `true` every frame the key is held |
 | `Input.CheckMousePos(x, y, w, h)` | `true` when the cursor is inside that box; applies the UI scale to `w`/`h`, so it agrees with what is drawn |
 | `Input.KeyboardCaptured()` | `true` while a Lua text field has focus |
+| `Input.IsChatOpen()` | `true` while the game chat's text box is open |
 | `Input.GameState()` | the client's state; compare against `Enums.GameState` |
 
 The two sets of constants these calls take:
@@ -618,7 +619,9 @@ The two sets of constants these calls take:
 | `Enums.GameState` | `local Enums = require("Enums")` | `SELECT_SERVER`, `SWITCH_CHARACTER`, `IN_GAME` - see [Creating windows](LuaUI-Windows) |
 
 Key polling already stops while a text field has focus, so a window with an input
-does not need to guard its hotkeys.
+does not need to guard its hotkeys. While the game chat's text box is open, letters,
+digits (the keypad ones too) and `SPACE` read as not pressed, because they are writing
+the message; F keys and the other named keys still answer there.
 
 ## See Also
 

@@ -366,7 +366,8 @@ end)
 
 `Input.KeyPressed` fires once per press, `Input.KeyDown` every frame the key is
 held. Both stay quiet while a text field has focus, so typing "f10" into a field
-does not toggle windows behind it.
+does not toggle windows behind it. In the game chat only letters, digits and `SPACE`
+stay quiet: a hotkey on `B` does not fire while the player writes, one on `F10` still does.
 
 **Hotkeys are global to the client.** Nothing stops two scripts claiming the same
 key, and when they do, one press toggles both windows. The shipped scripts already
