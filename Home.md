@@ -276,8 +276,9 @@ end
 ### Database Queries
 
 ```lua
--- Execute query
-DB.QueryDS(iPlayerIndex, 1, string.format("SELECT Name, cLevel, Money FROM Character WHERE Name = '%s'", playerName))
+-- Call a stored procedure, the value goes as a parameter (Custom_GetCharacter: see DB.CallDS in Global-Functions)
+DB.CallDS(iPlayerIndex, 1, "Custom_GetCharacter", playerName)
+-- DB.QueryDS(iPlayerIndex, 1, "SELECT ...") is the text query used before 22.1.1.3 T, deprecated since then
 
 -- Handle result - IMPORTANT: All values are returned as strings!
 function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)

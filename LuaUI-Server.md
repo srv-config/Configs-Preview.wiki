@@ -181,9 +181,11 @@ history list and the HUD figure.
 
 ### Loading on open
 
-`DB.QueryDS` is asynchronous - it returns nothing, and the result arrives later in
-`onDSDBQueryReceive`. So the window opens with whatever is cached and refreshes when
-the DataServer answers.
+`DB.CallDS` calls a stored procedure with the values as parameters (see
+[DB.CallDS](Global-Functions#dbcallds)). It is asynchronous - it returns only whether the
+call was sent, and the result arrives later in `onDSDBQueryReceive`. So the window opens
+with whatever is cached and refreshes when the DataServer answers. Before 22.1.1.3 T this
+page used the text query `DB.QueryDS`, deprecated since then.
 
 ```lua
 CoinExchangeDB = {} -- global, so the callback in CallbacksDB.lua can reach it
@@ -198,10 +200,8 @@ local function RequestLoad(oPlayer)
 	pendDaily[oPlayer.Index] = { charId = charId, value = 0 }
 	pendHist[oPlayer.Index] = { charId = charId, rows = {} }
 
-	DB.QueryDS(oPlayer.Index, Q_LOAD_DAILY,
-		string.format("EXEC IGC_CoinExchange_LoadDaily %d", charId))
-	DB.QueryDS(oPlayer.Index, Q_LOAD_HISTORY,
-		string.format("EXEC IGC_CoinExchange_LoadHistory %d, 20", charId))
+	DB.CallDS(oPlayer.Index, Q_LOAD_DAILY, "IGC_CoinExchange_LoadDaily", charId)
+	DB.CallDS(oPlayer.Index, Q_LOAD_HISTORY, "IGC_CoinExchange_LoadHistory", charId, 20)
 end
 
 UIWindow.OnOpen(S.id, function(oPlayer)
@@ -330,8 +330,7 @@ UIWindow.On(S.id, S.CONVERT, function(oPlayer, reader)
 	table.insert(list, 1, { date = os.date("%m-%d %H:%M"), spent = amount, gained = gained })
 
 	-- persist: one procedure bumps the counter and appends the history row
-	DB.QueryDS(oPlayer.Index, Q_SAVE,
-		string.format("EXEC IGC_CoinExchange_AddConversion %d, %d, %d", charId, amount, gained))
+	DB.CallDS(oPlayer.Index, Q_SAVE, "IGC_CoinExchange_AddConversion", charId, amount, gained)
 
 	UIWindow.Send(oPlayer, S.id, S.CONVERT, S.RESULT.OK)
 	sendRates(oPlayer)

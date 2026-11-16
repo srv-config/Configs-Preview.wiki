@@ -3393,35 +3393,45 @@ end
 
 ## DB Namespace
 
-Database query functions.
+Database calls. `DB.CallDS` and `DB.CallJS` call a stored procedure with the values as parameters. They replaced the text queries `DB.QueryDS` and `DB.QueryJS`, which are deprecated since 22.1.1.3 T (see [Deprecated: DB.QueryDS and DB.QueryJS](#deprecated-dbqueryds-and-dbqueryjs)).
 
-### DB.QueryDS
+All four are asynchronous: the result arrives later in a callback, matched by `iQueryNumber`. Name the query numbers once in `Defines\Enums.lua`: `Enums.QueryDS` (range 1000-1999) and `Enums.QueryJS` (range 2000-2999). The two tables kept their names, they serve both kinds of call.
+
+### DB.CallDS
 
 ```lua
-DB.QueryDS(iPlayerIndex, iQueryNumber, szQuery, ...)
+DB.CallDS(iPlayerIndex, iQueryNumber, szProcedure, ...)
 ```
 
 
 **Parameters:**
-- `iPlayerIndex` (int): Player object index
+- `iPlayerIndex` (int): Player object index, it comes back in the callback (`-1` for a call that belongs to no player)
 - `iQueryNumber` (int): Query identifier (use to match responses)
-- `szQuery` (string): SQL query string (supports format strings)
-- `...` (variadic): Optional format string arguments
+- `szProcedure` (string): Name of a stored procedure in the CharacterDB (MuOnline): letters, digits and `_`, up to 63 characters
+- `...`: Up to 16 arguments, in the order of the procedure's parameters: `nil` (NULL), boolean (1 or 0), integer, number, string (up to 256 bytes)
 
-**Returns:** None
+**Returns:** `boolean` - `false` when the call was not sent (empty or too long name, more than 16 arguments, a string over 256 bytes, or an argument of another type such as a table); the reason is in the GameServer log
 
-**Description:** Executes SQL query on DataServer database. Results received in `onDSDBQueryReceive` callback.
+**Description:** Calls a stored procedure of the DataServer database. The arguments travel as parameters, so a value typed by a player cannot change the query, and the DataServer builds the call for its database engine (MSSQL or MySQL). Results arrive in `onDSDBQueryReceive`, the same way as for `DB.QueryDS`. A call the DataServer refuses (a name with other characters) is logged as `[LuaQuery] DB.CallDS rejected` and gets no answer; a database error gets no answer either. Needs the GameServer and the DataServer of 22.1.1.3 T or newer (added on 2026-11-12).
 
 **Usage:**
+```sql
+-- once, on the MuOnline database: the procedure the script calls
+CREATE PROCEDURE dbo.Custom_GetCharacter
+	@Name varchar(10)
+AS
+BEGIN
+	SET NOCOUNT ON;
+	SELECT Name, cLevel, Money FROM Character WHERE Name = @Name;
+END
+```
+
 ```lua
--- Simple query
-DB.QueryDS(iPlayerIndex, 1, "SELECT * FROM Character WHERE Name = 'Player1'")
-
--- Query with parameters
+-- the value goes as a parameter, no string.format
 local playerName = "TestPlayer"
-DB.QueryDS(iPlayerIndex, 1001, string.format("SELECT Name, cLevel FROM Character WHERE Name = '%s'", playerName))
+DB.CallDS(iPlayerIndex, 1001, "Custom_GetCharacter", playerName)
 
--- Handle results in callback
+-- Handle results in callback: one call per column per row
 function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
     if iQueryNumber == 1001 and oRow ~= nil then
         local columnName = oRow:GetColumnName()
@@ -3433,28 +3443,25 @@ end
 
 ---
 
-### DB.QueryJS
+### DB.CallJS
 
 ```lua
-DB.QueryJS(iPlayerIndex, iQueryNumber, szQuery, ...)
+DB.CallJS(iPlayerIndex, iQueryNumber, szProcedure, ...)
 ```
 
 
-**Parameters:**
-- `iPlayerIndex` (int): Player object index
-- `iQueryNumber` (int): Query identifier (use to match responses)
-- `szQuery` (string): SQL query string (supports format strings)
-- `...` (variadic): Optional format string arguments
+**Parameters:** as `DB.CallDS`, but `szProcedure` names a stored procedure of the AccountDB (the JoinServer database: MuOnline, or Me_MuOnline when the accounts are shared)
 
-**Returns:** None
+**Returns:** `boolean` - `false` when the call was not sent; the reason is in the GameServer log
 
-**Description:** Executes SQL query on JoinServer database. Results received in `onJSDBQueryReceive` callback.
+**Description:** Calls a stored procedure of the JoinServer database with the arguments as parameters. Results arrive in `onJSDBQueryReceive`. A call the JoinServer refuses is logged as `[LuaQuery] DB.CallJS rejected` and gets no answer. Needs the GameServer and the DataServer of 22.1.1.3 T or newer (added on 2026-11-13).
 
 **Usage:**
 ```lua
--- Query account info
+-- Custom_GetAccountGuid is your procedure on the AccountDB:
+-- SELECT memb_guid FROM MEMB_INFO WHERE memb___id = @AccountID
 local accountId = "admin"
-DB.QueryJS(iPlayerIndex, 2001, string.format("SELECT memb_guid FROM MEMB_INFO WHERE memb___id = '%s'", accountId))
+DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountGuid", accountId)
 
 -- Handle results in callback
 function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
@@ -3467,6 +3474,53 @@ end
 ```
 
 **See:** [Database-Structures](Database-Structures) for detailed query examples
+
+---
+
+### Deprecated: DB.QueryDS and DB.QueryJS
+
+> **Deprecated since 22.1.1.3 T.** `DB.CallDS` replaced `DB.QueryDS` on 2026-11-12 and `DB.CallJS` replaced `DB.QueryJS` on 2026-11-13. The old functions still work, so older scripts keep running, but new scripts should use the calls above. The Skin Shop and Coin Exchange scripts moved to `DB.CallDS` in the same release.
+
+These functions send a finished SQL text to the database as it is. A value put into the text with `string.format` can change the query when a player typed it (SQL injection), and the text has to be written in the SQL of the database engine the DataServer uses (MSSQL or MySQL).
+
+#### DB.QueryDS
+
+```lua
+DB.QueryDS(iPlayerIndex, iQueryNumber, szQuery)
+```
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index
+- `iQueryNumber` (int): Query identifier (use to match responses)
+- `szQuery` (string): SQL text for the CharacterDB, cut at 1024 bytes; the function takes no format arguments, the text is built before the call
+
+**Returns:** None. Results arrive in `onDSDBQueryReceive`.
+
+```lua
+-- before 22.1.1.3 T
+DB.QueryDS(iPlayerIndex, 1001, string.format("SELECT Name, cLevel, Money FROM Character WHERE Name = '%s'", playerName))
+
+-- since 22.1.1.3 T
+DB.CallDS(iPlayerIndex, 1001, "Custom_GetCharacter", playerName)
+```
+
+#### DB.QueryJS
+
+```lua
+DB.QueryJS(iPlayerIndex, iQueryNumber, szQuery)
+```
+
+**Parameters:** as `DB.QueryDS`, the SQL text goes to the AccountDB
+
+**Returns:** None. Results arrive in `onJSDBQueryReceive`.
+
+```lua
+-- before 22.1.1.3 T
+DB.QueryJS(iPlayerIndex, 2001, string.format("SELECT memb_guid FROM MEMB_INFO WHERE memb___id = '%s'", accountId))
+
+-- since 22.1.1.3 T
+DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountGuid", accountId)
+```
 
 ---
 
