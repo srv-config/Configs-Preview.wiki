@@ -3393,9 +3393,101 @@ end
 
 ## DB Namespace
 
-Database calls. `DB.CallDS` and `DB.CallJS` call a stored procedure with the values as parameters. They replaced the text queries `DB.QueryDS` and `DB.QueryJS`, which are deprecated since 22.1.1.3 T (see [Deprecated: DB.QueryDS and DB.QueryJS](#deprecated-dbqueryds-and-dbqueryjs)).
+Database queries, in two pairs:
 
-All four are asynchronous: the result arrives later in a callback, matched by `iQueryNumber`. Name the query numbers once in `Defines\Enums.lua`: `Enums.QueryDS` (range 1000-1999) and `Enums.QueryJS` (range 2000-2999). The two tables kept their names, they serve both kinds of call.
+- `DB.QueryDS` and `DB.QueryJS` send your own SQL text. The values go as arguments to the `?` marks of the text.
+- `DB.CallDS` and `DB.CallJS` call a stored procedure by its name with the values as its parameters. The DataServer builds the call for its database engine (MSSQL or MySQL), so the same script works on both.
+
+`DS` goes to the DataServer and its CharacterDB (MuOnline). `JS` goes to the JoinServer and its AccountDB (MuOnline, or Me_MuOnline when the accounts are shared).
+
+All four are asynchronous: the result arrives later in `onDSDBQueryReceive` or `onJSDBQueryReceive`, matched by `iQueryNumber`. Name the query numbers once in `Defines\Enums.lua`: `Enums.QueryDS` (range 1000-1999) and `Enums.QueryJS` (range 2000-2999), for both kinds of query.
+
+**Which one to use:**
+
+| | `DB.QueryDS` / `DB.QueryJS` | `DB.CallDS` / `DB.CallJS` |
+|---|---|---|
+| Sends | your SQL text | the name of a stored procedure |
+| Needs a procedure in the database | no | yes |
+| The same script on MSSQL and MySQL | no, the text is written in the SQL of the engine | yes |
+| Another database (`BattleCore.dbo.X`), the RETURN value or an OUTPUT parameter of a procedure, several statements | yes (several statements on MSSQL only) | no |
+| A value a player typed | safe as an argument to a `?`, never put it into the text with `string.format` | safe, it goes as a parameter |
+
+**Rules for all four:**
+- Up to 16 arguments after the text or the name: `nil` (NULL), boolean (1 or 0), integer, number, string (up to 256 bytes).
+- They return `false` when nothing was sent, and the GameServer logs the reason as `[Lua Error] DB.QueryDS(...)` (or the name of the other function).
+- The result is the first result set that has columns: the row count of a statement before it (an `UPDATE` without `SET NOCOUNT ON`) is skipped. A query with no rows arrives as one call with `oRow` nil.
+- A database error, or a query the DataServer or the JoinServer refuses, gets no callback. The refusal is logged there as `[LuaQuery] DB.QueryDS rejected` (or the name of the other function), the database error as an SQL error.
+- The GameServer and the DataServer must be from the same release: since 22.1.1.3 S the four functions share one packet.
+
+### DB.QueryDS
+
+```lua
+DB.QueryDS(iPlayerIndex, iQueryNumber, szQuery, ...)
+```
+
+
+**Parameters:**
+- `iPlayerIndex` (int): Player object index, it comes back in the callback (`-1` for a query that belongs to no player)
+- `iQueryNumber` (int): Query identifier (use to match responses)
+- `szQuery` (string): SQL text for the CharacterDB (MuOnline), up to 1023 bytes; each `?` outside quotes and comments takes the next argument
+- `...`: Up to 16 arguments, one for each `?`, in their order
+
+**Returns:** `boolean` - `false` when the query was not sent (empty text, 1024 bytes or more, a zero byte in the text, more than 16 arguments, a string argument over 256 bytes, or an argument of another type such as a table); the reason is in the GameServer log
+
+**Description:** Sends the SQL text to the DataServer database. Without arguments the text runs as it is. With arguments it runs as a prepared query and each value is bound to its `?`, so a value typed by a player cannot change the query and needs no quotes. Give exactly one argument for each `?`: with fewer the database refuses the query, and MySQL refuses more as well (MSSQL ignores the extra ones). Write the text in the SQL of the engine the DataServer uses; on MySQL the text is a single statement. Results arrive in `onDSDBQueryReceive`.
+
+**Usage:**
+```lua
+-- the value goes as an argument to ?, no quotes and no string.format
+local playerName = "TestPlayer"
+DB.QueryDS(iPlayerIndex, 1001, "SELECT Name, cLevel, Money FROM Character WHERE Name = ?", playerName)
+
+-- several statements (MSSQL), the result is the SELECT; Custom_Kills is your table
+DB.QueryDS(iPlayerIndex, 1002, "UPDATE Custom_Kills SET Kills = Kills + 1 WHERE Name = ?; SELECT Kills FROM Custom_Kills WHERE Name = ?", playerName, playerName)
+
+-- Handle results in callback: one call per column per row
+function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
+    if iQueryNumber == 1001 and oRow ~= nil then
+        local columnName = oRow:GetColumnName()
+        local value = oRow:GetValue()
+        Log.Add(string.format("%s = %s", columnName, value))
+    end
+end
+```
+
+> Do not build the text with `string.format` from a value a player typed: a quote in the value changes the query (SQL injection). Pass the value as an argument to a `?`.
+
+---
+
+### DB.QueryJS
+
+```lua
+DB.QueryJS(iPlayerIndex, iQueryNumber, szQuery, ...)
+```
+
+
+**Parameters:** as `DB.QueryDS`, but `szQuery` is SQL text for the AccountDB (the JoinServer database: MuOnline, or Me_MuOnline when the accounts are shared)
+
+**Returns:** `boolean` - `false` when the query was not sent; the reason is in the GameServer log
+
+**Description:** Sends the SQL text to the JoinServer database, with the same rules as `DB.QueryDS`. Results arrive in `onJSDBQueryReceive`.
+
+**Usage:**
+```lua
+local accountId = "admin"
+DB.QueryJS(iPlayerIndex, 2001, "SELECT memb_guid FROM MEMB_INFO WHERE memb___id = ?", accountId)
+
+-- Handle results in callback
+function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
+    if iQueryNumber == 2001 and oRow ~= nil then
+        local columnName = oRow:GetColumnName()
+        local value = oRow:GetValue()
+        Log.Add(string.format("%s = %s", columnName, value))
+    end
+end
+```
+
+---
 
 ### DB.CallDS
 
@@ -3407,12 +3499,12 @@ DB.CallDS(iPlayerIndex, iQueryNumber, szProcedure, ...)
 **Parameters:**
 - `iPlayerIndex` (int): Player object index, it comes back in the callback (`-1` for a call that belongs to no player)
 - `iQueryNumber` (int): Query identifier (use to match responses)
-- `szProcedure` (string): Name of a stored procedure in the CharacterDB (MuOnline): letters, digits and `_`, up to 63 characters
-- `...`: Up to 16 arguments, in the order of the procedure's parameters: `nil` (NULL), boolean (1 or 0), integer, number, string (up to 256 bytes)
+- `szProcedure` (string): Name of a stored procedure in the CharacterDB (MuOnline): letters, digits and `_` only, without `dbo.` or a database name, up to 63 characters
+- `...`: Up to 16 arguments, in the order of the procedure's parameters
 
 **Returns:** `boolean` - `false` when the call was not sent (empty or too long name, more than 16 arguments, a string over 256 bytes, or an argument of another type such as a table); the reason is in the GameServer log
 
-**Description:** Calls a stored procedure of the DataServer database. The arguments travel as parameters, so a value typed by a player cannot change the query, and the DataServer builds the call for its database engine (MSSQL or MySQL). Results arrive in `onDSDBQueryReceive`, the same way as for `DB.QueryDS`. A call the DataServer refuses (a name with other characters) is logged as `[LuaQuery] DB.CallDS rejected` and gets no answer; a database error gets no answer either. Needs the GameServer and the DataServer of 22.1.1.3 T or newer (added on 2026-11-12).
+**Description:** Calls a stored procedure of the DataServer database. The arguments travel as parameters, so a value typed by a player cannot change the call, and the DataServer builds the call for its database engine (MSSQL or MySQL). On MSSQL, trailing parameters that have a default in the procedure may be left out. Results arrive in `onDSDBQueryReceive`. Added in 22.1.1.3 T (2026-11-12).
 
 **Usage:**
 ```sql
@@ -3454,7 +3546,7 @@ DB.CallJS(iPlayerIndex, iQueryNumber, szProcedure, ...)
 
 **Returns:** `boolean` - `false` when the call was not sent; the reason is in the GameServer log
 
-**Description:** Calls a stored procedure of the JoinServer database with the arguments as parameters. Results arrive in `onJSDBQueryReceive`. A call the JoinServer refuses is logged as `[LuaQuery] DB.CallJS rejected` and gets no answer. Needs the GameServer and the DataServer of 22.1.1.3 T or newer (added on 2026-11-13).
+**Description:** Calls a stored procedure of the JoinServer database with the arguments as parameters. Results arrive in `onJSDBQueryReceive`. Added in 22.1.1.3 T (2026-11-13).
 
 **Usage:**
 ```lua
@@ -3462,65 +3554,16 @@ DB.CallJS(iPlayerIndex, iQueryNumber, szProcedure, ...)
 -- SELECT memb_guid FROM MEMB_INFO WHERE memb___id = @AccountID
 local accountId = "admin"
 DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountGuid", accountId)
-
--- Handle results in callback
-function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRow, btColumnCount, btCurrentPacket, oRow)
-    if iQueryNumber == 2001 and oRow ~= nil then
-        local columnName = oRow:GetColumnName()
-        local value = oRow:GetValue()
-        Log.Add(string.format("%s = %s", columnName, value))
-    end
-end
 ```
 
 **See:** [Database-Structures](Database-Structures) for detailed query examples
 
 ---
 
-### Deprecated: DB.QueryDS and DB.QueryJS
+### History of the DB functions
 
-> **Deprecated since 22.1.1.3 T.** `DB.CallDS` replaced `DB.QueryDS` on 2026-11-12 and `DB.CallJS` replaced `DB.QueryJS` on 2026-11-13. The old functions still work, so older scripts keep running, but new scripts should use the calls above. The Skin Shop and Coin Exchange scripts moved to `DB.CallDS` in the same release.
-
-These functions send a finished SQL text to the database as it is. A value put into the text with `string.format` can change the query when a player typed it (SQL injection), and the text has to be written in the SQL of the database engine the DataServer uses (MSSQL or MySQL).
-
-#### DB.QueryDS
-
-```lua
-DB.QueryDS(iPlayerIndex, iQueryNumber, szQuery)
-```
-
-**Parameters:**
-- `iPlayerIndex` (int): Player object index
-- `iQueryNumber` (int): Query identifier (use to match responses)
-- `szQuery` (string): SQL text for the CharacterDB, cut at 1024 bytes; the function takes no format arguments, the text is built before the call
-
-**Returns:** None. Results arrive in `onDSDBQueryReceive`.
-
-```lua
--- before 22.1.1.3 T
-DB.QueryDS(iPlayerIndex, 1001, string.format("SELECT Name, cLevel, Money FROM Character WHERE Name = '%s'", playerName))
-
--- since 22.1.1.3 T
-DB.CallDS(iPlayerIndex, 1001, "Custom_GetCharacter", playerName)
-```
-
-#### DB.QueryJS
-
-```lua
-DB.QueryJS(iPlayerIndex, iQueryNumber, szQuery)
-```
-
-**Parameters:** as `DB.QueryDS`, the SQL text goes to the AccountDB
-
-**Returns:** None. Results arrive in `onJSDBQueryReceive`.
-
-```lua
--- before 22.1.1.3 T
-DB.QueryJS(iPlayerIndex, 2001, string.format("SELECT memb_guid FROM MEMB_INFO WHERE memb___id = '%s'", accountId))
-
--- since 22.1.1.3 T
-DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountGuid", accountId)
-```
+- **22.1.1.3 T:** `DB.CallDS` added on 2026-11-12 and `DB.CallJS` on 2026-11-13. This release described `DB.QueryDS` and `DB.QueryJS` as deprecated.
+- **22.1.1.3 S** (2026-11-17): `DB.QueryDS` and `DB.QueryJS` are not deprecated: the two pairs stay, the Query functions for your own SQL and the Call functions for procedures. The Query functions take arguments for the `?` marks of the text and return `false` when nothing was sent (before, they took only the text and returned nothing). A text of 1024 bytes or more is refused (before, it was sent broken). In all four, the row count of a statement before the first result set with columns is skipped (before, such a query delivered an empty result). The four functions share one packet, so the GameServer and the DataServer must be from the same release.
 
 ---
 

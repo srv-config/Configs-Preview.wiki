@@ -185,7 +185,8 @@ history list and the HUD figure.
 [DB.CallDS](Global-Functions#dbcallds)). It is asynchronous - it returns only whether the
 call was sent, and the result arrives later in `onDSDBQueryReceive`. So the window opens
 with whatever is cached and refreshes when the DataServer answers. Before 22.1.1.3 T this
-page used the text query `DB.QueryDS`, deprecated since then.
+page used `DB.QueryDS` with an `EXEC` text, which works only on MSSQL; `DB.CallDS` builds
+the call for MSSQL and MySQL alike.
 
 ```lua
 CoinExchangeDB = {} -- global, so the callback in CallbacksDB.lua can reach it

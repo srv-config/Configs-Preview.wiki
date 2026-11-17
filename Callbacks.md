@@ -2060,7 +2060,7 @@ function onDSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 
 **Type:** Async
 
-**Called when:** the result of `DB.CallDS` (or of the deprecated `DB.QueryDS`) arrives from the DataServer
+**Called when:** the result of `DB.QueryDS` or `DB.CallDS` arrives from the DataServer
 
 **Parameters:**
 
@@ -2102,7 +2102,7 @@ function onJSDBQueryReceive(iUserIndex, iQueryNumber, btIsLastPacket, iCurrentRo
 
 **Type:** Async
 
-**Called when:** the result of `DB.CallJS` (or of the deprecated `DB.QueryJS`) arrives from the JoinServer
+**Called when:** the result of `DB.QueryJS` or `DB.CallJS` arrives from the JoinServer
 
 **Parameters:**
 
@@ -2168,8 +2168,8 @@ end
 ```lua
 function onPlayerLogin(oPlayer)
     if oPlayer ~= nil then
-        -- ✅ Async - safe for DB calls (Custom_LoadData is your procedure on the MuOnline database)
-        DB.CallDS(oPlayer.Index, 1001, "Custom_LoadData", oPlayer.Name)
+        -- ✅ Async - safe for DB queries (CustomData is your table, the name goes as an argument to ?)
+        DB.QueryDS(oPlayer.Index, 1001, "SELECT * FROM CustomData WHERE CharName = ?", oPlayer.Name)
     end
 end
 ```
@@ -2194,9 +2194,9 @@ end
 ### 5. Handle Database Results Properly
 
 ```lua
--- Call a procedure (Custom_GetLevel is yours: SELECT cLevel AS Level FROM Character WHERE Name = @Name)
+-- Query the level, the name goes as an argument to ?
 function onPlayerLogin(oPlayer)
-    DB.CallDS(oPlayer.Index, 1, "Custom_GetLevel", oPlayer.Name)
+    DB.QueryDS(oPlayer.Index, 1, "SELECT cLevel AS Level FROM Character WHERE Name = ?", oPlayer.Name)
 end
 
 -- Handle results

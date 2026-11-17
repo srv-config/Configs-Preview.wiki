@@ -2,7 +2,7 @@
 
 Complete reference for database query result structures exposed to Lua.
 
-The results come from `DB.CallDS` (DataServer) and `DB.CallJS` (JoinServer), which call a stored procedure with the values as parameters. The text queries `DB.QueryDS` and `DB.QueryJS` are deprecated since 22.1.1.3 T (replaced on 2026-11-12 and 2026-11-13) and still deliver to the same callbacks, see [Global-Functions](Global-Functions#deprecated-dbqueryds-and-dbqueryjs).
+The results come from `DB.QueryDS` and `DB.CallDS` (DataServer) and from `DB.QueryJS` and `DB.CallJS` (JoinServer): the Query functions send your SQL text with the values as arguments to its `?` marks, the Call functions call a stored procedure. Both deliver to the same callbacks, see the [DB Namespace](Global-Functions#db-namespace).
 
 ---
 
@@ -138,8 +138,8 @@ function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentR
 
 **Usage:**
 ```lua
--- Call a procedure (Custom_GetAccountCharacters is yours: SELECT Name, cLevel FROM Character WHERE AccountID = @AccountID)
-DB.CallDS(iPlayerIndex, 1001, "Custom_GetAccountCharacters", accountId)
+-- The value goes as an argument to ?
+DB.QueryDS(iPlayerIndex, 1001, "SELECT Name, cLevel FROM Character WHERE AccountID = ?", accountId)
 
 -- Receive results
 function onDSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
@@ -244,8 +244,8 @@ function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentR
 
 **Usage:**
 ```lua
--- Call a procedure (Custom_GetAccountCredits is yours, on the AccountDB: SELECT memb___id, credits FROM MEMB_INFO WHERE memb___id = @AccountID)
-DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountCredits", accountId)
+-- The value goes as an argument to ?
+DB.QueryJS(iPlayerIndex, 2001, "SELECT memb___id, credits FROM MEMB_INFO WHERE memb___id = ?", accountId)
 
 -- Receive results
 function onJSDBQueryReceive(iPlayerIndex, iQueryNumber, bIsLastPacket, iCurrentRow, iColumnCount, iCurrentPacket, oRow)
@@ -441,10 +441,9 @@ end
 -- Global storage for character data
 local characterData = {}
 
--- Call a procedure (Custom_GetCharacterStats is yours:
--- SELECT Name, cLevel, Strength, Dexterity, Vitality, Energy, Money FROM Character WHERE Name = @Name)
+-- Query the character, the name goes as an argument to ?
 function LoadCharacterData(iPlayerIndex, characterName)
-	DB.CallDS(iPlayerIndex, 3001, "Custom_GetCharacterStats", characterName)
+	DB.QueryDS(iPlayerIndex, 3001, "SELECT Name, cLevel, Strength, Dexterity, Vitality, Energy, Money FROM Character WHERE Name = ?", characterName)
 end
 
 -- Receive results
@@ -493,10 +492,9 @@ end
 ### Example 7: Account Credits Query with Type Conversion (JoinServer)
 
 ```lua
--- Call a procedure (Custom_GetAccountVip is yours, on the AccountDB:
--- SELECT credits, vip_level FROM MEMB_INFO WHERE memb___id = @AccountID)
+-- Query the account, the id goes as an argument to ?
 function CheckAccountCredits(iPlayerIndex, accountId)
-	DB.CallJS(iPlayerIndex, 4001, "Custom_GetAccountVip", accountId)
+	DB.QueryJS(iPlayerIndex, 4001, "SELECT credits, vip_level FROM MEMB_INFO WHERE memb___id = ?", accountId)
 end
 
 -- Receive results
@@ -522,10 +520,9 @@ end
 -- Global ranking data
 local rankingData = {}
 
--- Call a procedure, not associated with a specific player (Custom_GetTopPlayers is yours:
--- SELECT TOP (@Count) Name, cLevel, Resets FROM Character ORDER BY Resets DESC, cLevel DESC)
+-- Query not associated with a specific player
 function LoadTopPlayers()
-	DB.CallDS(-1, 5001, "Custom_GetTopPlayers", 10)
+	DB.QueryDS(-1, 5001, "SELECT TOP (?) Name, cLevel, Resets FROM Character ORDER BY Resets DESC, cLevel DESC", 10)
 end
 
 -- Receive results
@@ -668,7 +665,7 @@ end
 6. **Performance:**
    - Minimize database queries
    - Cache results when possible
-   - Use `DB.CallDS` / `DB.CallJS`: the values go to the procedure as parameters
+   - Pass values as arguments (the `?` marks of `DB.QueryDS` / `DB.QueryJS`, the parameters of `DB.CallDS` / `DB.CallJS`), never with `string.format`
    - Avoid queries in tight loops
 
 7. **String Limits:**
@@ -688,5 +685,5 @@ end
 
 - [PLAYER](Player-Structure) - Player object reference
 - [ITEM](Item-Structures) - Item structures
-- [Global-Functions](Global-Functions) - DB.CallDS(), DB.CallJS() (DB.QueryDS(), DB.QueryJS() are deprecated since 22.1.1.3 T)
+- [Global-Functions](Global-Functions) - DB.QueryDS(), DB.QueryJS(), DB.CallDS(), DB.CallJS()
 - [Callbacks](Callbacks) - All callback functions
