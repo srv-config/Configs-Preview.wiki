@@ -3417,7 +3417,7 @@ All four are asynchronous: the result arrives later in `onDSDBQueryReceive` or `
 - They return `false` when nothing was sent, and the GameServer logs the reason as `[Lua Error] DB.QueryDS(...)` (or the name of the other function).
 - The result is the first result set that has columns: the row count of a statement before it (an `UPDATE` without `SET NOCOUNT ON`) is skipped. A query with no rows arrives as one call with `oRow` nil.
 - A database error, or a query the DataServer or the JoinServer refuses, gets no callback. The refusal is logged there as `[LuaQuery] DB.QueryDS rejected` (or the name of the other function), the database error as an SQL error.
-- The GameServer and the DataServer must be from the same release: since 22.1.1.3 S the four functions share one packet.
+- The GameServer and the DataServer must be from the same release: since 22.13.0 the four functions share one packet.
 
 ### DB.QueryDS
 
@@ -3563,7 +3563,7 @@ DB.CallJS(iPlayerIndex, 2001, "Custom_GetAccountGuid", accountId)
 ### History of the DB functions
 
 - **22.1.1.3 T:** `DB.CallDS` added on 2026-11-12 and `DB.CallJS` on 2026-11-13. This release described `DB.QueryDS` and `DB.QueryJS` as deprecated.
-- **22.1.1.3 S** (2026-11-17): `DB.QueryDS` and `DB.QueryJS` are not deprecated: the two pairs stay, the Query functions for your own SQL and the Call functions for procedures. The Query functions take arguments for the `?` marks of the text and return `false` when nothing was sent (before, they took only the text and returned nothing). A text of 1024 bytes or more is refused (before, it was sent broken). In all four, the row count of a statement before the first result set with columns is skipped (before, such a query delivered an empty result). The four functions share one packet, so the GameServer and the DataServer must be from the same release.
+- **22.13.0** (2026-11-17): `DB.QueryDS` and `DB.QueryJS` are not deprecated: the two pairs stay, the Query functions for your own SQL and the Call functions for procedures. The Query functions take arguments for the `?` marks of the text and return `false` when nothing was sent (before, they took only the text and returned nothing). A text of 1024 bytes or more is refused (before, it was sent broken). In all four, the row count of a statement before the first result set with columns is skipped (before, such a query delivered an empty result). The four functions share one packet, so the GameServer and the DataServer must be from the same release.
 
 ---
 
