@@ -1679,6 +1679,35 @@ Player.CloseSet(oPlayer, Enums.CloseType.SELECT_CHARACTER)
 
 ---
 
+### Player.SetShopSkin
+
+```lua
+Player.SetShopSkin(oPlayer, iMonster)
+```
+
+> ⚠️ **Not available in s6** - This function does not exist in the s6 build.
+
+**Parameters:**
+- `oPlayer` (object): Player object (stObject)
+- `iMonster` (integer): Monster index the character shows - a `MonsterList.xml` index or a CustomMonster ID; `-1` takes the look off
+
+**Returns:** `bool` - `true` when the look is set (or already was), `false` for an object that is not a player or an index outside -1 to 65534
+
+**Description:** Gives the character the look of a monster, the way the Skin Shop's skins do. The player and everyone around see it at once.
+It changes no stats and carries none of a transformation ring's effects; how the character moves and fights in it is up to the client, as `Player` in `SkinShop.xml` describes. While a ring or an event changes the character, theirs is shown, and the look comes back when it ends.
+Chaos Castle never shows it.
+The server keeps it for the session only and clears it when a character enters the game, so set it again once the character's own data has loaded.
+A GameServer older than the Skin Shop has no such function; check `Player.SetShopSkin ~= nil` before the first call.
+
+**Usage:**
+```lua
+-- Show the Panda (monster 503), later take the look off
+Player.SetShopSkin(oPlayer, 503)
+Player.SetShopSkin(oPlayer, -1)
+```
+
+---
+
 ## CashShop Namespace
 
 ### CashShop.ItemBuy

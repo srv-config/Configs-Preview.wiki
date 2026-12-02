@@ -7,7 +7,7 @@
 | [Text input](#text-input) | `col:TextInput{...}` | a single-line field the player types into |
 | [Image](#image) | `win:handle():addImage(...)` | decoration that ignores the mouse |
 | [Panel](#panel) | `win:Panel{...}` | a sub-area with its own controls, optionally scrolling |
-| [Model view](#model-view) | `win:handle():addModelView(...)` | a monster turning in 3D, Season 22 Part 1-1 only |
+| [Model view](#model-view) | `win:handle():addModelView(...)` | a monster turning in 3D, Season 21 Part 2-3 and Season 22 clients |
 
 The rest of the page is shared ground: [Callbacks](#callbacks) fire per frame,
 [The raw handle](#the-raw-handle) is what the wrapper sits on, [The UI table](#the-ui-table)
@@ -344,8 +344,9 @@ fill:handle().width = 200 * ratio
 ## Model view
 
 A monster drawn in 3D inside a box, the way a transformation into it looks - the Skin
-Shop previews its skins this way. Season 22 Part 1-1 clients only; elsewhere
-`addModelView` is `nil`. Like an image it is created on the raw handle:
+Shop previews its skins this way. Season 21 Part 2-3, Season 22 Part 1-1 and Part 1-3
+clients have it; on any other client `addModelView` is `nil`, so check it first. Like an
+image it is created on the raw handle:
 
 ```lua
 local view = win:handle():addModelView(win:nextId(), 20, 50, 160, 220)
@@ -358,7 +359,7 @@ view.spin = 20
 | `id` | integer | read | the id it was created with |
 | `x` `y` `width` `height` | number, canvas units | read/write | its box |
 | `visible` | boolean | read/write | shown or not |
-| `monster` | integer | read/write | the monster index to show; `-1` (default) shows nothing |
+| `monster` | integer | read/write | the monster index to show: a game monster, a CustomMonster ID or a Skin Shop skin with its own `Model`; `-1` (default), or an index the client does not know, shows nothing |
 | `angle` | number, degrees | read/write | which way the model faces |
 | `spin` | number, degrees a second | read/write | turns it on its own, paused while it is dragged; `0` by default |
 | `zoom` | number, multiplier | read/write | `1` fits the model to the box; above 1 closer, below 1 farther |
@@ -468,6 +469,7 @@ local lbl = w:getLabel(3)
 | `UI.ScreenPixels()` | two values - the game window's width and height in pixels |
 | `Log.Add(text)` / `Log.AddC(color, text)` | prints a line to the dev [debug console](LuaUI-Console) (`AddC` colour from `Enums.Color`) |
 | `Lang.GetText(type, id)` / `Lang.TYPE.*` | localised text from `CustomText.bmd`, see [Localised text](#localised-text) |
+| `Data.LoadXdc(path)` / `Data.LoadBmd(path)` | an encrypted XML file of the client as a table, see [Data files](#data-files) |
 
 `ui.Window` covers everything `UI.NewWindow` does and adds layout, skinning and
 placement, so reach for the raw call only when you have a reason to.
@@ -597,6 +599,45 @@ never `nil`.
 
 Adding your own sections, the fallback helper and encoding the `.bmd` are on their own
 page: **[Custom text](LuaUI-CustomText)**.
+
+## Data files
+
+`Data.LoadXdc` and `Data.LoadBmd` read an encrypted XML file of the client into a table,
+so a window can take its catalogue from the same file the server reads. The Skin Shop
+reads `Data\Local\SkinShop.xdc`, the server's `SkinShop.xml` encrypted:
+
+```lua
+local root, err = Data.LoadXdc("Data\\Local\\SkinShop.xdc")
+
+if root == nil then
+	Log.Add(err)
+	return
+end
+
+for _, group in ipairs(root.kids) do
+	if group.name == "Skins" then
+		for _, skin in ipairs(group.kids) do
+			local id = tonumber(skin.attr.ID or "")
+			local monster = tonumber(skin.attr.Monster or "")
+		end
+	end
+end
+```
+
+| Call | Reads |
+|------|-------|
+| `Data.LoadXdc(path)` | an `.xdc` made by IGC File Encrypt in its **Standard** mode, the way [custom maps and monsters](CustomGame-Encrypt) are packed |
+| `Data.LoadBmd(path)` | a `.bmd` packed by the ServerInfo (ToolKit) XML editor, like `CustomText.bmd` or `ItemBank.bmd` |
+
+- `path` is relative to the client folder.
+- Both return the root element as `{ name = ..., attr = { ... }, kids = { ... } }`: `name` is
+  the tag, `attr` its attributes, `kids` its child elements in file order, each of the same shape.
+- Attribute values are always strings, so convert numbers with `tonumber`. Text between
+  tags, comments and elements nested deeper than 32 levels are left out.
+- On failure they return `nil` and a message naming the file and the reason: it cannot be
+  opened, it is empty, the XML is broken, or it has no root element.
+- The file is read from disk on every call, so read it once, when the window is built.
+- Ship only the `.xdc` or `.bmd` to players and keep the `.xml` as your source.
 
 ## Mouse and keyboard
 

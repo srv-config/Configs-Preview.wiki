@@ -385,7 +385,7 @@ Functions are organized in namespaces for clarity:
 |-----------|-----------|-------------|
 | `Server` | 6 | Server info (code, name, VIP levels) |
 | `Object` | 22 | Object limits, high-performance iterators, and utilities |
-| `Player` | 20 | Player operations (get, recalc, reset) |
+| `Player` | 23 | Player operations (get, recalc, reset, Skin Shop look) |
 | `CashShop` | 1 | Cash Shop purchases |
 | `Coin` | 6 | Zen, WCoin, Goblin Point and Ruud behind one set of calls |
 | `Combat` | 1 | Combat information |
@@ -400,7 +400,7 @@ Functions are organized in namespaces for clarity:
 | `Viewport` | 2 | Viewport creation/destruction |
 | `Move` | 3 | Teleportation and movement |
 | `Party` | 2 | Party information |
-| `DB` | 2 | Database queries |
+| `DB` | 4 | Database queries |
 | `Message` | 1 | Send messages to players |
 | `Timer` | 20 | Repeating and one-shot timers, see [Timers](Timers) |
 | `ActionTick` | 4 | Cooldown timer management |

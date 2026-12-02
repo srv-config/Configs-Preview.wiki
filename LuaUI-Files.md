@@ -45,7 +45,7 @@ Everything lives under `Data\Custom\Scripts`.
 | `UI\Windows\*.lua` | One file per window. This is where you work. |
 | `UI\Windows\Demo\` | The example windows that ship with the update, including the placement ruler below. Off with one flag, see [Turning the examples off](#turning-the-examples-off). |
 | `UI\Windows\DemoWindows.lua` | The one file that pulls that folder in. Delete it and none of it loads. |
-| `SimpleXml.lua` | Small XML reader, for windows that load a catalogue from a file. |
+| `SimpleXml.lua` | Small XML reader, for windows that load a catalogue from a plain `.xml`; an encrypted `.xdc` or `.bmd` is read with [`Data.LoadXdc` / `Data.LoadBmd`](LuaUI-Controls#data-files). |
 
 **Take window ids from `Registry.lua`, not from your head.** Reading a new name
 out of that table mints the next free number, so two scripts can never land on the

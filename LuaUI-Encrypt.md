@@ -68,6 +68,8 @@ Dropping the whole `UI\` folder on the tool does all of these in one pass.
 - `.usc` is the *user-script* format, packed with your own key. The tool's other
   modes make formats other systems read - see [Encrypting files](CustomGame-Encrypt)
   for custom maps and monsters; for Lua UI you want the **Lua UI** mode.
+- A data file a window reads with `Data.LoadXdc`, such as the Skin Shop's `SkinShop.xdc`,
+  is packed in the **Standard** mode instead, without a key; see [Data files](LuaUI-Controls#data-files).
 - An empty file is reported as "file is empty" rather than a vague failure.
 
 ## See Also
